@@ -4,16 +4,16 @@ Submitted by tests/iomete/run_on_iomete.py.
 
 Mounted into the job with configMaps next to the unmodified suite and the matrix data:
     /etc/configs/matrix/tests/iceberg_feature_tests.py
+    /etc/configs/matrix/fixture/spark_fixture.py
     /etc/configs/matrix/src/data/features.json
-    /etc/configs/matrix/platform/<spark3|spark4>.json
+    /etc/configs/matrix/platform/iomete.json
 It points the suite's `local` catalog at the same Iceberg REST catalog IOMETE configures as
 spark_catalog (read from the driver's spark.properties), so no credentials are involved.
 
 Modes (first argument):
-    suite     run the suite; print the JSON report between markers in the driver log
-    dv-write  create a V3 merge-on-read table, insert 5 rows, delete 2 (deletion vectors)
-    dv-read   read that table's row count (expect 3), then drop it
-Environment (set on the job): MATRIX_PLATFORM_ID, PLATFORM_LABEL.
+    suite        run the suite; print the JSON report between markers in the driver log
+    shred-probe  write one VARIANT row per shredding property and check the Parquet footer
+Environment (set on the job): MATRIX_PLATFORM_ID, MATRIX_DATA_PATH, MATRIX_CATALOG, PLATFORM_LABEL.
 """
 import base64
 import glob
@@ -31,7 +31,6 @@ CATALOG_PREFIX = "spark.sql.catalog.spark_catalog."
 # Catalog properties copied from spark_catalog; anything secret-looking is never copied.
 COPY_KEYS = ("type", "uri", "warehouse", "io-impl", "client.region", "s3.endpoint",
              "s3.path-style-access", "header.X-Iceberg-Access-Delegation")
-INTEROP_TABLE = "spark_catalog.icebergmatrix_interop.dv_probe"
 
 
 def spark_properties() -> dict:
@@ -139,32 +138,6 @@ def run_suite(env: dict) -> int:
     return 0
 
 
-def interop(mode: str, env: dict) -> int:
-    # Uses the platform's spark_catalog exactly as IOMETE configures it.
-    from pyspark.sql import SparkSession
-    spark = SparkSession.builder.appName(f"icebergmatrix-{mode}").getOrCreate()
-    if mode == "dv-write":
-        spark.sql("CREATE NAMESPACE IF NOT EXISTS spark_catalog.icebergmatrix_interop")
-        spark.sql(f"DROP TABLE IF EXISTS {INTEROP_TABLE}")
-        spark.sql(f"""CREATE TABLE {INTEROP_TABLE} (id BIGINT) USING iceberg TBLPROPERTIES (
-            'format-version'='3', 'write.delete.mode'='merge-on-read')""")
-        spark.sql(f"INSERT INTO {INTEROP_TABLE} VALUES (1),(2),(3),(4),(5)")
-        spark.sql(f"DELETE FROM {INTEROP_TABLE} WHERE id IN (2, 4)")
-        fmt = [r[0] for r in spark.sql(f"SELECT file_format FROM {INTEROP_TABLE}.delete_files").collect()]
-        cnt = spark.sql(f"SELECT count(*) FROM {INTEROP_TABLE}").collect()[0][0]
-        print(f"@@DV_WRITE@@ spark={spark.version} count={cnt} delete_file_formats={fmt}")
-    else:
-        try:
-            ids = sorted(r[0] for r in spark.sql(f"SELECT id FROM {INTEROP_TABLE}").collect())
-            print(f"@@DV_READ@@ spark={spark.version} ids={ids}")
-        except Exception as e:  # report, then clean up
-            print(f"@@DV_READ@@ spark={spark.version} error={str(e)[:300]}")
-        spark.sql(f"DROP TABLE IF EXISTS {INTEROP_TABLE}")
-        spark.sql("DROP NAMESPACE IF EXISTS spark_catalog.icebergmatrix_interop")
-    spark.stop()
-    return 0
-
-
 def shred_probe() -> int:
     """Same footer check as the suite's test_shredded_variant, once per table property."""
     from pyspark.sql import SparkSession
@@ -211,7 +184,7 @@ def main() -> int:
     env = catalog_env(spark_properties())
     if mode == "suite":
         return run_suite(env)
-    return interop(mode, env)
+    raise SystemExit(f"[entrypoint] unknown mode {mode!r}")
 
 
 if __name__ == "__main__":

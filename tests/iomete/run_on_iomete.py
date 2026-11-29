@@ -9,10 +9,8 @@ afterwards; the suite drops the namespaces it creates.
 
 Usage (image = a full Spark image reference your IOMETE install can pull):
   IOMETE_BASE_URL=https://<host> IOMETE_TOKEN=<api token> IOMETE_DOMAIN=<domain> \
-    python3 tests/iomete/run_on_iomete.py suite spark4 <registry>/spark-py:4.2.1-v1
-  ... suite spark3 <registry>/spark-py:3.5.9-v1
-  ... dv <spark4 image> <spark3 image>   deletion vectors written on the first, read on the second
-  ... shred <spark4 image>               variant shredding footer check, per table property
+    python3 tests/iomete/run_on_iomete.py suite <registry>/spark-py:4.2.1-v1
+  ... shred <registry>/spark-py:4.2.1-v1   variant shredding footer check, per table property
 Optional: IOMETE_TOKEN_FILE instead of IOMETE_TOKEN; IOMETE_DRIVER_TYPE / IOMETE_EXECUTOR_TYPE;
 MATRIX_CATALOG (default spark_catalog). The token is only sent as a request header, never printed.
 """
@@ -28,20 +26,29 @@ import uuid
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 REPORTS = os.path.join(REPO, "test-reports", "iomete")
+PLATFORM_ID = "iomete"
+ENGINE_FILE = os.path.join(REPO, "src", "data", "platforms", "iomete", "iomete", "iomete.json")
 BEGIN, END = "@@ICEBERG_MATRIX_REPORT_BEGIN@@", "@@ICEBERG_MATRIX_REPORT_END@@"
 TERMINAL = {"COMPLETED", "FAILED", "ABORTED", "SUBMISSION_FAILED"}
 
-BASE = os.environ["IOMETE_BASE_URL"].rstrip("/")
-DOMAIN = os.environ["IOMETE_DOMAIN"]
-TOKEN = os.environ.get("IOMETE_TOKEN") or open(os.environ["IOMETE_TOKEN_FILE"]).read().strip()
+BASE = os.environ.get("IOMETE_BASE_URL", "").rstrip("/")
+DOMAIN = os.environ.get("IOMETE_DOMAIN", "")
 JOBS = f"api/v2/domains/{DOMAIN}/spark/jobs"
+
+
+def _token():
+    if os.environ.get("IOMETE_TOKEN"):
+        return os.environ["IOMETE_TOKEN"]
+    with open(os.environ["IOMETE_TOKEN_FILE"]) as f:
+        return f.read().strip()
 
 
 def api(method, path, body=None, raw=False, ok=(200, 201, 204)):
     req = urllib.request.Request(f"{BASE}/{path}", method=method,
                                  data=json.dumps(body).encode() if body is not None else None)
-    req.add_header("X-API-Token", TOKEN)
-    req.add_header("Authorization", f"Bearer {TOKEN}")
+    token = _token()
+    req.add_header("X-API-Token", token)
+    req.add_header("Authorization", f"Bearer {token}")
     req.add_header("Content-Type", "application/json")
     try:
         with urllib.request.urlopen(req, timeout=120) as r:
@@ -59,7 +66,7 @@ def api(method, path, body=None, raw=False, ok=(200, 201, 204)):
 def pick_node_type(types, component, env_var):
     if os.environ.get(env_var):
         return os.environ[env_var]
-    fit = [t for t in types if component in t.get("components", []) and t.get("name") != "karate-jupyter"]
+    fit = [t for t in types if component in t.get("components", [])]
     # The suite runs ~70 small Spark jobs: take the smallest type with >= 4 GiB, else the largest.
     big = [t for t in fit if t.get("memory", 0) >= 4096]
     choice = min(big, key=lambda t: (t["cpu"], t["memory"])) if big else max(fit, key=lambda t: t["memory"])
@@ -82,27 +89,26 @@ def setup():
     return namespace, bundle, user, driver, executor
 
 
-def config_maps(folder):
+def config_maps(with_suite):
     def cm(path, mount):
         return {"key": os.path.basename(path), "content": open(path).read(), "mountPath": mount}
     maps = [cm(os.path.join(HERE, "iomete_entrypoint.py"), "/etc/configs/run")]
-    if folder:
+    if with_suite:
         maps += [
             cm(os.path.join(REPO, "tests", "iceberg_feature_tests.py"), "/etc/configs/matrix/tests"),
             cm(os.path.join(REPO, "tests", "spark_fixture.py"), "/etc/configs/matrix/fixture"),
             cm(os.path.join(REPO, "src", "data", "features.json"), "/etc/configs/matrix/src/data"),
-            cm(os.path.join(REPO, "src", "data", "platforms", "iomete", folder, f"{folder}.json"),
-               "/etc/configs/matrix/platform"),
+            cm(ENGINE_FILE, "/etc/configs/matrix/platform"),
         ]
     return maps
 
 
-def run_job(ctx, image, mode, folder=None, label=""):
+def run_job(ctx, image, mode, with_suite=False, label=""):
     namespace, bundle, user, driver, executor = ctx
-    name = f"icebergmatrix-{mode}-{(folder or 'dv')}-{uuid.uuid4().hex[:6]}"
+    name = f"icebergmatrix-{mode}-{uuid.uuid4().hex[:6]}"
     env = {"PLATFORM_LABEL": label, "MATRIX_CATALOG": os.environ.get("MATRIX_CATALOG", "spark_catalog")}
-    if folder:
-        env.update({"MATRIX_PLATFORM_ID": f"iomete-{folder}", "MATRIX_DATA_PATH": f"platform/{folder}.json"})
+    if with_suite:
+        env.update({"MATRIX_PLATFORM_ID": PLATFORM_ID, "MATRIX_DATA_PATH": f"platform/{os.path.basename(ENGINE_FILE)}"})
     body = {
         "name": name, "namespace": namespace, "jobType": "MANUAL", "jobUser": user, "bundleId": bundle,
         "description": "iceberg-matrix feature suite (icebergmatrix.org), safe to delete",
@@ -112,7 +118,7 @@ def run_job(ctx, image, mode, folder=None, label=""):
             "applicationType": "python",
             "arguments": [mode],
             "envVars": env,
-            "configMaps": config_maps(folder),
+            "configMaps": config_maps(with_suite),
             "restartPolicy": {"type": "Never"},
             "instanceConfig": {"driverType": driver, "executorType": executor, "executorCount": 1,
                                "singleNodeDeployment": False},
@@ -159,16 +165,25 @@ def extract_report(log):
 
 
 def main():
+    if len(sys.argv) != 3 or sys.argv[1] not in ("suite", "shred"):
+        print(__doc__)
+        return 2
+    missing = [v for v in ("IOMETE_BASE_URL", "IOMETE_DOMAIN") if not os.environ.get(v)]
+    if not (os.environ.get("IOMETE_TOKEN") or os.environ.get("IOMETE_TOKEN_FILE")):
+        missing.append("IOMETE_TOKEN or IOMETE_TOKEN_FILE")
+    if missing:
+        print(f"missing environment: {', '.join(missing)}\n{__doc__}")
+        return 2
     cmd = sys.argv[1]
     ctx = setup()
     if cmd == "suite":
-        folder, image = sys.argv[2], sys.argv[3]
-        status, log = run_job(ctx, image, "suite", folder, label=f"IOMETE {image.rsplit('/', 1)[-1]}")
+        image = sys.argv[2]
+        status, log = run_job(ctx, image, "suite", True, label=f"IOMETE {image.rsplit('/', 1)[-1]}")
         report = extract_report(log)
         if not report:
             print("no report in the driver log; see the saved log")
             return 1
-        out = os.path.join(REPORTS, f"report-{folder}-{image.replace(':', '_').replace('/', '_')}.json")
+        out = os.path.join(REPORTS, f"report-{image.rsplit('/', 1)[-1].replace(':', '_')}.json")
         json.dump(report, open(out, "w"), indent=2)
         s = report["summary"]
         print(f"spark {report['spark_version']} iceberg {report['iceberg_version']} catalog {report['catalog_mode']}")
@@ -180,11 +195,6 @@ def main():
     elif cmd == "shred":
         _, log = run_job(ctx, sys.argv[2], "shred-probe")
         print("  " + "\n  ".join(l for l in log.splitlines() if "@@SHRED@@" in l or "Error" in l[:200]))
-    elif cmd == "dv":
-        write_image, read_image = sys.argv[2], sys.argv[3]
-        for image, mode in ((write_image, "dv-write"), (read_image, "dv-read")):
-            _, log = run_job(ctx, image, mode)
-            print("  " + "\n  ".join(l for l in log.splitlines() if "@@DV_" in l))
     return 0
 
 

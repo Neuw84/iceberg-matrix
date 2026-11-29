@@ -1,18 +1,18 @@
 {
   "platforms": [
     {
-      "id": "iomete-spark3",
-      "name": "IOMETE (Spark 3.5)",
+      "id": "iomete",
+      "name": "IOMETE (Spark 4.2)",
       "vendor": "IOMETE",
       "category": "cloud",
       "group": "3rd Party",
-      "docUrl": "https://iomete.com/resources/deployment/on-prem/release-notes/spark"
+      "docUrl": "https://iomete.com/resources/reference/spark-4-features"
     }
   ],
   "support": {
-    "iomete-spark3:position-deletes:v2": {
+    "iomete:position-deletes:v2": {
       "level": "full",
-      "notes": "IOMETE Spark 3.5.9 writes Parquet position delete files for merge-on-read DELETE, UPDATE and MERGE INTO on V2 tables, and applies position deletes written by other engines.",
+      "notes": "IOMETE Spark 4.2.1 writes Parquet position delete files for merge-on-read DELETE, UPDATE and MERGE INTO on V2 tables, and applies position deletes written by other engines.",
       "caveats": [],
       "links": [
         {
@@ -25,9 +25,9 @@
         }
       ]
     },
-    "iomete-spark3:position-deletes:v3": {
+    "iomete:position-deletes:v3": {
       "level": "full",
-      "notes": "IOMETE Spark 3.5.9 applies position delete files on V3 tables, but writes new merge-on-read deletes on V3 tables as deletion vectors.",
+      "notes": "IOMETE Spark 4.2.1 applies position delete files on V3 tables, but writes new merge-on-read deletes on V3 tables as deletion vectors.",
       "caveats": [
         "New V3 row-level deletes are written as deletion vectors, not position delete files"
       ],
@@ -38,9 +38,9 @@
         }
       ]
     },
-    "iomete-spark3:equality-deletes:v2": {
+    "iomete:equality-deletes:v2": {
       "level": "none",
-      "notes": "IOMETE Spark 3.5.9 never writes equality deletes: Spark SQL DML uses copy-on-write or position deletes (deletion vectors on V3).",
+      "notes": "IOMETE Spark 4.2.1 never writes equality deletes: Spark SQL DML uses copy-on-write or position deletes (deletion vectors on V3).",
       "caveats": [
         "Applying equality deletes written by other engines on read does not count as support"
       ],
@@ -51,9 +51,9 @@
         }
       ]
     },
-    "iomete-spark3:equality-deletes:v3": {
+    "iomete:equality-deletes:v3": {
       "level": "none",
-      "notes": "IOMETE Spark 3.5.9 never writes equality deletes: Spark SQL DML uses copy-on-write or position deletes (deletion vectors on V3).",
+      "notes": "IOMETE Spark 4.2.1 never writes equality deletes: Spark SQL DML uses copy-on-write or position deletes (deletion vectors on V3).",
       "caveats": [
         "Applying equality deletes written by other engines on read does not count as support"
       ],
@@ -64,9 +64,9 @@
         }
       ]
     },
-    "iomete-spark3:merge-on-read:v2": {
+    "iomete:merge-on-read:v2": {
       "level": "full",
-      "notes": "IOMETE Spark 3.5.9 supports merge-on-read DELETE, UPDATE and MERGE INTO, selected with write.delete.mode, write.update.mode and write.merge.mode, writing position delete files.",
+      "notes": "IOMETE Spark 4.2.1 supports merge-on-read DELETE, UPDATE and MERGE INTO, selected with write.delete.mode, write.update.mode and write.merge.mode, writing position delete files.",
       "caveats": [],
       "links": [
         {
@@ -79,9 +79,9 @@
         }
       ]
     },
-    "iomete-spark3:merge-on-read:v3": {
+    "iomete:merge-on-read:v3": {
       "level": "full",
-      "notes": "IOMETE Spark 3.5.9 supports merge-on-read DELETE and UPDATE, selected with write.delete.mode, write.update.mode and write.merge.mode, writing deletion vectors (Puffin files).",
+      "notes": "IOMETE Spark 4.2.1 supports merge-on-read DELETE, UPDATE and MERGE INTO, selected with write.delete.mode, write.update.mode and write.merge.mode, writing deletion vectors (Puffin files).",
       "caveats": [],
       "links": [
         {
@@ -94,9 +94,9 @@
         }
       ]
     },
-    "iomete-spark3:copy-on-write:v2": {
+    "iomete:copy-on-write:v2": {
       "level": "full",
-      "notes": "IOMETE Spark 3.5.9 uses copy-on-write by default for DELETE, UPDATE and MERGE INTO, rewriting the affected data files.",
+      "notes": "IOMETE Spark 4.2.1 uses copy-on-write by default for DELETE, UPDATE and MERGE INTO, rewriting the affected data files.",
       "caveats": [],
       "links": [
         {
@@ -109,9 +109,9 @@
         }
       ]
     },
-    "iomete-spark3:copy-on-write:v3": {
+    "iomete:copy-on-write:v3": {
       "level": "full",
-      "notes": "IOMETE Spark 3.5.9 uses copy-on-write by default for DELETE and UPDATE, rewriting the affected data files.",
+      "notes": "IOMETE Spark 4.2.1 uses copy-on-write by default for DELETE, UPDATE and MERGE INTO, rewriting the affected data files.",
       "caveats": [],
       "links": [
         {
@@ -124,9 +124,39 @@
         }
       ]
     },
-    "iomete-spark3:schema-evolution:v2": {
+    "iomete:schema-evolution:v2": {
       "level": "full",
-      "notes": "IOMETE Spark 3.5.9 adds, drops, renames and reorders columns and widens types with ALTER TABLE.",
+      "notes": "IOMETE Spark 4.2.1 adds, drops, renames and reorders columns and widens types with ALTER TABLE. MERGE WITH SCHEMA EVOLUTION adds source columns during a merge.",
+      "caveats": [],
+      "links": [
+        {
+          "label": "Iceberg Spark DDL",
+          "url": "https://iceberg.apache.org/docs/latest/spark-ddl/"
+        },
+        {
+          "label": "IOMETE Spark 4: MERGE with schema evolution",
+          "url": "https://iomete.com/resources/reference/spark-4-features#merge-with-schema-evolution"
+        }
+      ]
+    },
+    "iomete:schema-evolution:v3": {
+      "level": "full",
+      "notes": "IOMETE Spark 4.2.1 adds, drops, renames and reorders columns and widens types with ALTER TABLE. MERGE WITH SCHEMA EVOLUTION adds source columns during a merge.",
+      "caveats": [],
+      "links": [
+        {
+          "label": "Iceberg Spark DDL",
+          "url": "https://iceberg.apache.org/docs/latest/spark-ddl/"
+        },
+        {
+          "label": "IOMETE Spark 4: MERGE with schema evolution",
+          "url": "https://iomete.com/resources/reference/spark-4-features#merge-with-schema-evolution"
+        }
+      ]
+    },
+    "iomete:type-promotion:v2": {
+      "level": "full",
+      "notes": "IOMETE Spark 4.2.1 applies Iceberg's safe type promotions (int to long, float to double, wider decimal precision) with ALTER TABLE ... ALTER COLUMN ... TYPE.",
       "caveats": [],
       "links": [
         {
@@ -135,31 +165,9 @@
         }
       ]
     },
-    "iomete-spark3:schema-evolution:v3": {
+    "iomete:type-promotion:v3": {
       "level": "full",
-      "notes": "IOMETE Spark 3.5.9 adds, drops, renames and reorders columns and widens types with ALTER TABLE.",
-      "caveats": [],
-      "links": [
-        {
-          "label": "Iceberg Spark DDL",
-          "url": "https://iceberg.apache.org/docs/latest/spark-ddl/"
-        }
-      ]
-    },
-    "iomete-spark3:type-promotion:v2": {
-      "level": "full",
-      "notes": "IOMETE Spark 3.5.9 applies Iceberg's safe type promotions (int to long, float to double, wider decimal precision) with ALTER TABLE ... ALTER COLUMN ... TYPE.",
-      "caveats": [],
-      "links": [
-        {
-          "label": "Iceberg Spark DDL",
-          "url": "https://iceberg.apache.org/docs/latest/spark-ddl/"
-        }
-      ]
-    },
-    "iomete-spark3:type-promotion:v3": {
-      "level": "full",
-      "notes": "IOMETE Spark 3.5.9 applies Iceberg's safe type promotions (int to long, float to double, wider decimal precision) with ALTER TABLE ... ALTER COLUMN ... TYPE.",
+      "notes": "IOMETE Spark 4.2.1 applies Iceberg's safe type promotions (int to long, float to double, wider decimal precision) with ALTER TABLE ... ALTER COLUMN ... TYPE.",
       "caveats": [
         "The V3 date to timestamp promotion is rejected"
       ],
@@ -170,19 +178,25 @@
         }
       ]
     },
-    "iomete-spark3:column-default-values:v2": {
+    "iomete:column-default-values:v2": {
       "level": "none",
       "notes": "Column default values are a V3 feature.",
       "caveats": []
     },
-    "iomete-spark3:column-default-values:v3": {
+    "iomete:column-default-values:v3": {
       "level": "none",
-      "notes": "IOMETE Spark 3.5.9 rejects DEFAULT column values on Iceberg tables: CREATE TABLE with a DEFAULT clause fails with UNSUPPORTED_FEATURE.TABLE_OPERATION, and the connector also refuses ALTER TABLE ... ADD COLUMN ... DEFAULT.",
-      "caveats": []
+      "notes": "IOMETE Spark 4.2.1 rejects DEFAULT column values on Iceberg tables: CREATE TABLE with a DEFAULT clause fails with UNSUPPORTED_FEATURE.TABLE_OPERATION, and the connector also refuses ALTER TABLE ... ADD COLUMN ... DEFAULT.",
+      "caveats": [],
+      "links": [
+        {
+          "label": "IOMETE Spark 4: column default values",
+          "url": "https://iomete.com/resources/reference/spark-4-features#column-default-values"
+        }
+      ]
     },
-    "iomete-spark3:table-creation:v2": {
+    "iomete:table-creation:v2": {
       "level": "full",
-      "notes": "IOMETE Spark 3.5.9 creates Iceberg tables with CREATE TABLE, CREATE TABLE AS SELECT and REPLACE TABLE AS SELECT, with the format version set in TBLPROPERTIES.",
+      "notes": "IOMETE Spark 4.2.1 creates Iceberg tables with CREATE TABLE, CREATE TABLE AS SELECT and REPLACE TABLE AS SELECT, with the format version set in TBLPROPERTIES.",
       "caveats": [],
       "links": [
         {
@@ -195,9 +209,9 @@
         }
       ]
     },
-    "iomete-spark3:table-creation:v3": {
+    "iomete:table-creation:v3": {
       "level": "full",
-      "notes": "IOMETE Spark 3.5.9 creates Iceberg tables with CREATE TABLE, CREATE TABLE AS SELECT and REPLACE TABLE AS SELECT, with the format version set in TBLPROPERTIES.",
+      "notes": "IOMETE Spark 4.2.1 creates Iceberg tables with CREATE TABLE, CREATE TABLE AS SELECT and REPLACE TABLE AS SELECT, with the format version set in TBLPROPERTIES.",
       "caveats": [],
       "links": [
         {
@@ -210,9 +224,9 @@
         }
       ]
     },
-    "iomete-spark3:hidden-partitioning:v2": {
+    "iomete:hidden-partitioning:v2": {
       "level": "full",
-      "notes": "IOMETE Spark 3.5.9 supports Iceberg hidden partitioning with the identity, year, month, day, hour, bucket and truncate transforms.",
+      "notes": "IOMETE Spark 4.2.1 supports Iceberg hidden partitioning with the identity, year, month, day, hour, bucket and truncate transforms.",
       "caveats": [],
       "links": [
         {
@@ -221,9 +235,9 @@
         }
       ]
     },
-    "iomete-spark3:hidden-partitioning:v3": {
+    "iomete:hidden-partitioning:v3": {
       "level": "full",
-      "notes": "IOMETE Spark 3.5.9 supports Iceberg hidden partitioning with the identity, year, month, day, hour, bucket and truncate transforms.",
+      "notes": "IOMETE Spark 4.2.1 supports Iceberg hidden partitioning with the identity, year, month, day, hour, bucket and truncate transforms.",
       "caveats": [],
       "links": [
         {
@@ -232,9 +246,9 @@
         }
       ]
     },
-    "iomete-spark3:partition-evolution:v2": {
+    "iomete:partition-evolution:v2": {
       "level": "full",
-      "notes": "IOMETE Spark 3.5.9 evolves partition specs with ALTER TABLE ... ADD, DROP and REPLACE PARTITION FIELD. IOMETE enables the Iceberg SQL extensions by default.",
+      "notes": "IOMETE Spark 4.2.1 evolves partition specs with ALTER TABLE ... ADD, DROP and REPLACE PARTITION FIELD. IOMETE enables the Iceberg SQL extensions by default.",
       "caveats": [],
       "links": [
         {
@@ -243,9 +257,9 @@
         }
       ]
     },
-    "iomete-spark3:partition-evolution:v3": {
+    "iomete:partition-evolution:v3": {
       "level": "full",
-      "notes": "IOMETE Spark 3.5.9 evolves partition specs with ALTER TABLE ... ADD, DROP and REPLACE PARTITION FIELD. IOMETE enables the Iceberg SQL extensions by default.",
+      "notes": "IOMETE Spark 4.2.1 evolves partition specs with ALTER TABLE ... ADD, DROP and REPLACE PARTITION FIELD. IOMETE enables the Iceberg SQL extensions by default.",
       "caveats": [],
       "links": [
         {
@@ -254,19 +268,19 @@
         }
       ]
     },
-    "iomete-spark3:multi-arg-transforms:v2": {
+    "iomete:multi-arg-transforms:v2": {
       "level": "none",
       "notes": "Multi-argument transforms are a V3 feature.",
       "caveats": []
     },
-    "iomete-spark3:multi-arg-transforms:v3": {
+    "iomete:multi-arg-transforms:v3": {
       "level": "none",
-      "notes": "Spark SQL cannot define multi-argument partition transforms, so IOMETE Spark 3.5.9 cannot create them.",
+      "notes": "Spark SQL cannot define multi-argument partition transforms, so IOMETE Spark 4.2.1 cannot create them.",
       "caveats": []
     },
-    "iomete-spark3:time-travel:v2": {
+    "iomete:time-travel:v2": {
       "level": "full",
-      "notes": "IOMETE Spark 3.5.9 supports time travel with VERSION AS OF and TIMESTAMP AS OF in SQL, and reads branches and tags by name.",
+      "notes": "IOMETE Spark 4.2.1 supports time travel with VERSION AS OF and TIMESTAMP AS OF in SQL, and reads branches and tags by name.",
       "caveats": [],
       "links": [
         {
@@ -279,9 +293,9 @@
         }
       ]
     },
-    "iomete-spark3:time-travel:v3": {
+    "iomete:time-travel:v3": {
       "level": "full",
-      "notes": "IOMETE Spark 3.5.9 supports time travel with VERSION AS OF and TIMESTAMP AS OF in SQL, and reads branches and tags by name.",
+      "notes": "IOMETE Spark 4.2.1 supports time travel with VERSION AS OF and TIMESTAMP AS OF in SQL, and reads branches and tags by name.",
       "caveats": [],
       "links": [
         {
@@ -294,9 +308,9 @@
         }
       ]
     },
-    "iomete-spark3:table-maintenance:v2": {
+    "iomete:table-maintenance:v2": {
       "level": "full",
-      "notes": "IOMETE Spark 3.5.9 runs the Iceberg maintenance procedures: rewrite_data_files, rewrite_manifests, expire_snapshots and remove_orphan_files. IOMETE's Table Maintenance service (Beta) also runs them automatically.",
+      "notes": "IOMETE Spark 4.2.1 runs the Iceberg maintenance procedures: rewrite_data_files, rewrite_manifests, expire_snapshots and remove_orphan_files. IOMETE's Table Maintenance service (Beta) also runs them automatically.",
       "caveats": [],
       "links": [
         {
@@ -313,9 +327,9 @@
         }
       ]
     },
-    "iomete-spark3:table-maintenance:v3": {
+    "iomete:table-maintenance:v3": {
       "level": "full",
-      "notes": "IOMETE Spark 3.5.9 runs the Iceberg maintenance procedures: rewrite_data_files, rewrite_manifests, expire_snapshots and remove_orphan_files. IOMETE's Table Maintenance service (Beta) also runs them automatically.",
+      "notes": "IOMETE Spark 4.2.1 runs the Iceberg maintenance procedures: rewrite_data_files, rewrite_manifests, expire_snapshots and remove_orphan_files. IOMETE's Table Maintenance service (Beta) also runs them automatically.",
       "caveats": [],
       "links": [
         {
@@ -332,9 +346,9 @@
         }
       ]
     },
-    "iomete-spark3:branching-tagging:v2": {
+    "iomete:branching-tagging:v2": {
       "level": "full",
-      "notes": "IOMETE Spark 3.5.9 creates, replaces and drops branches and tags with the Iceberg SQL extensions, and reads and writes branches.",
+      "notes": "IOMETE Spark 4.2.1 creates, replaces and drops branches and tags with the Iceberg SQL extensions, and reads and writes branches.",
       "caveats": [],
       "links": [
         {
@@ -347,9 +361,9 @@
         }
       ]
     },
-    "iomete-spark3:branching-tagging:v3": {
+    "iomete:branching-tagging:v3": {
       "level": "full",
-      "notes": "IOMETE Spark 3.5.9 creates, replaces and drops branches and tags with the Iceberg SQL extensions, and reads and writes branches.",
+      "notes": "IOMETE Spark 4.2.1 creates, replaces and drops branches and tags with the Iceberg SQL extensions, and reads and writes branches.",
       "caveats": [],
       "links": [
         {
@@ -362,9 +376,9 @@
         }
       ]
     },
-    "iomete-spark3:read-support:v2": {
+    "iomete:read-support:v2": {
       "level": "full",
-      "notes": "IOMETE Spark 3.5.9 reads Iceberg V2 tables, applying position deletes.",
+      "notes": "IOMETE Spark 4.2.1 reads Iceberg V2 tables, applying position deletes.",
       "caveats": [],
       "links": [
         {
@@ -373,11 +387,12 @@
         }
       ]
     },
-    "iomete-spark3:read-support:v3": {
+    "iomete:read-support:v3": {
       "level": "full",
-      "notes": "IOMETE Spark 3.5.9 reads Iceberg V3 tables, applying position deletes and deletion vectors.",
+      "notes": "IOMETE Spark 4.2.1 reads Iceberg V3 tables, applying position deletes and deletion vectors.",
       "caveats": [
-        "V3 tables with a VARIANT, GEOMETRY/GEOGRAPHY or nanosecond timestamp column cannot be read: Spark 3.5 has no such types"
+        "GEOMETRY/GEOGRAPHY columns are read from Parquet data files only",
+        "V3 tables with a nanosecond timestamp column cannot be read: Spark has no nanosecond type"
       ],
       "links": [
         {
@@ -386,9 +401,9 @@
         }
       ]
     },
-    "iomete-spark3:write-insert:v2": {
+    "iomete:write-insert:v2": {
       "level": "full",
-      "notes": "IOMETE Spark 3.5.9 supports INSERT INTO, INSERT OVERWRITE, DataFrameWriterV2 append and overwrite, CTAS and RTAS.",
+      "notes": "IOMETE Spark 4.2.1 supports INSERT INTO, INSERT OVERWRITE, DataFrameWriterV2 append and overwrite, CTAS and RTAS.",
       "caveats": [],
       "links": [
         {
@@ -397,9 +412,9 @@
         }
       ]
     },
-    "iomete-spark3:write-insert:v3": {
+    "iomete:write-insert:v3": {
       "level": "full",
-      "notes": "IOMETE Spark 3.5.9 supports INSERT INTO, INSERT OVERWRITE, DataFrameWriterV2 append and overwrite, CTAS and RTAS.",
+      "notes": "IOMETE Spark 4.2.1 supports INSERT INTO, INSERT OVERWRITE, DataFrameWriterV2 append and overwrite, CTAS and RTAS.",
       "caveats": [],
       "links": [
         {
@@ -408,67 +423,73 @@
         }
       ]
     },
-    "iomete-spark3:write-merge-update-delete:v2": {
+    "iomete:write-merge-update-delete:v2": {
       "level": "full",
-      "notes": "IOMETE Spark 3.5.9 runs MERGE INTO, UPDATE and DELETE through the Iceberg SQL extensions, in copy-on-write or merge-on-read mode.",
+      "notes": "IOMETE Spark 4.2.1 runs MERGE INTO, UPDATE and DELETE through the Iceberg SQL extensions, in copy-on-write or merge-on-read mode.",
+      "caveats": [],
+      "links": [
+        {
+          "label": "IOMETE: Iceberg MERGE INTO, INSERT OVERWRITE and DELETE",
+          "url": "https://iomete.com/resources/reference/iceberg-tables/writes"
+        },
+        {
+          "label": "IOMETE Spark 4: MERGE with schema evolution",
+          "url": "https://iomete.com/resources/reference/spark-4-features#merge-with-schema-evolution"
+        }
+      ]
+    },
+    "iomete:write-merge-update-delete:v3": {
+      "level": "full",
+      "notes": "IOMETE Spark 4.2.1 runs MERGE INTO, UPDATE and DELETE through the Iceberg SQL extensions, in copy-on-write or merge-on-read mode.",
+      "caveats": [],
+      "links": [
+        {
+          "label": "IOMETE: Iceberg MERGE INTO, INSERT OVERWRITE and DELETE",
+          "url": "https://iomete.com/resources/reference/iceberg-tables/writes"
+        },
+        {
+          "label": "IOMETE Spark 4: MERGE with schema evolution",
+          "url": "https://iomete.com/resources/reference/spark-4-features#merge-with-schema-evolution"
+        }
+      ]
+    },
+    "iomete:catalog-integration:v2": {
+      "level": "full",
+      "notes": "IOMETE Spark 4.2.1 uses IOMETE's built-in Iceberg REST catalog and connects to external Iceberg REST, and AWS Glue catalogs.",
       "caveats": [
-        "The DataFrame mergeInto API needs Spark 4.0 or later; SQL MERGE INTO works"
+        "Nessie catalogs are not supported on IOMETE Spark 4"
       ],
-      "links": [
-        {
-          "label": "IOMETE: Iceberg MERGE INTO, INSERT OVERWRITE and DELETE",
-          "url": "https://iomete.com/resources/reference/iceberg-tables/writes"
-        }
-      ]
-    },
-    "iomete-spark3:write-merge-update-delete:v3": {
-      "level": "partial",
-      "notes": "IOMETE Spark 3.5.9 runs UPDATE and DELETE on V3 tables through the Iceberg SQL extensions; MERGE INTO fails (see caveats).",
-      "caveats": [
-        "MERGE INTO on V3 tables fails in IOMETE Spark 3.5.9-v1 with a ClassCastException in IOMETE's row-level security rule; UPDATE and DELETE work, and V2 tables are not affected",
-        "The DataFrame mergeInto API needs Spark 4.0 or later; SQL MERGE INTO works",
-        "Measured 2026-11-26 on IOMETE Spark 3.5.9-v1 (Iceberg 1.12.0) against IOMETE's Iceberg REST catalog"
-      ],
-      "links": [
-        {
-          "label": "IOMETE: Iceberg MERGE INTO, INSERT OVERWRITE and DELETE",
-          "url": "https://iomete.com/resources/reference/iceberg-tables/writes"
-        }
-      ]
-    },
-    "iomete-spark3:catalog-integration:v2": {
-      "level": "full",
-      "notes": "IOMETE Spark 3.5.9 uses IOMETE's built-in Iceberg REST catalog and connects to external Iceberg REST, AWS Glue and Nessie catalogs.",
-      "caveats": [],
       "links": [
         {
           "label": "IOMETE: Spark catalogs overview",
           "url": "https://iomete.com/resources/user-guide/spark-catalogs/overview"
         },
         {
-          "label": "IOMETE: Nessie catalog",
-          "url": "https://iomete.com/resources/user-guide/spark-catalogs/external-nessie"
+          "label": "IOMETE Spark 4: Nessie catalog support",
+          "url": "https://iomete.com/resources/reference/spark-4-features#nessie-catalog-support"
         }
       ]
     },
-    "iomete-spark3:catalog-integration:v3": {
+    "iomete:catalog-integration:v3": {
       "level": "full",
-      "notes": "IOMETE Spark 3.5.9 uses IOMETE's built-in Iceberg REST catalog and connects to external Iceberg REST, AWS Glue and Nessie catalogs.",
-      "caveats": [],
+      "notes": "IOMETE Spark 4.2.1 uses IOMETE's built-in Iceberg REST catalog and connects to external Iceberg REST, and AWS Glue catalogs.",
+      "caveats": [
+        "Nessie catalogs are not supported on IOMETE Spark 4"
+      ],
       "links": [
         {
           "label": "IOMETE: Spark catalogs overview",
           "url": "https://iomete.com/resources/user-guide/spark-catalogs/overview"
         },
         {
-          "label": "IOMETE: Nessie catalog",
-          "url": "https://iomete.com/resources/user-guide/spark-catalogs/external-nessie"
+          "label": "IOMETE Spark 4: Nessie catalog support",
+          "url": "https://iomete.com/resources/reference/spark-4-features#nessie-catalog-support"
         }
       ]
     },
-    "iomete-spark3:statistics:v2": {
+    "iomete:statistics:v2": {
       "level": "full",
-      "notes": "IOMETE Spark 3.5.9 writes column metrics (value, null and NaN counts, lower and upper bounds) to manifests by default, and computes Puffin NDV statistics with the compute_table_stats procedure.",
+      "notes": "IOMETE Spark 4.2.1 writes column metrics (value, null and NaN counts, lower and upper bounds) to manifests by default, and computes Puffin NDV statistics with the compute_table_stats procedure.",
       "caveats": [],
       "links": [
         {
@@ -477,9 +498,9 @@
         }
       ]
     },
-    "iomete-spark3:statistics:v3": {
+    "iomete:statistics:v3": {
       "level": "full",
-      "notes": "IOMETE Spark 3.5.9 writes column metrics (value, null and NaN counts, lower and upper bounds) to manifests by default, and computes Puffin NDV statistics with the compute_table_stats procedure.",
+      "notes": "IOMETE Spark 4.2.1 writes column metrics (value, null and NaN counts, lower and upper bounds) to manifests by default, and computes Puffin NDV statistics with the compute_table_stats procedure.",
       "caveats": [],
       "links": [
         {
@@ -488,25 +509,25 @@
         }
       ]
     },
-    "iomete-spark3:bloom-filters:v2": {
+    "iomete:bloom-filters:v2": {
       "level": "full",
-      "notes": "IOMETE Spark 3.5.9 writes Parquet bloom filters for columns enabled with write.parquet.bloom-filter-enabled.column.<name> and uses them to skip row groups.",
+      "notes": "IOMETE Spark 4.2.1 writes Parquet bloom filters for columns enabled with write.parquet.bloom-filter-enabled.column.<name> and uses them to skip row groups.",
       "caveats": [
         "Opt-in per column"
       ]
     },
-    "iomete-spark3:bloom-filters:v3": {
+    "iomete:bloom-filters:v3": {
       "level": "full",
-      "notes": "IOMETE Spark 3.5.9 writes Parquet bloom filters for columns enabled with write.parquet.bloom-filter-enabled.column.<name> and uses them to skip row groups.",
+      "notes": "IOMETE Spark 4.2.1 writes Parquet bloom filters for columns enabled with write.parquet.bloom-filter-enabled.column.<name> and uses them to skip row groups.",
       "caveats": [
         "Opt-in per column"
       ]
     },
-    "iomete-spark3:aws-glue-catalog:v2": {
+    "iomete:aws-glue-catalog:v2": {
       "level": "full",
-      "notes": "IOMETE Spark 3.5.9 connects to the AWS Glue Data Catalog as an external Iceberg catalog.",
+      "notes": "IOMETE Spark 4.2.1 connects to the AWS Glue Data Catalog as an external Iceberg catalog.",
       "caveats": [
-        "Not measured on IOMETE: the suite's Glue test skips outside AWS"
+        "The suite's Glue test skips here: IOMETE's primary catalog is REST, so this rating comes from IOMETE's docs"
       ],
       "links": [
         {
@@ -515,11 +536,11 @@
         }
       ]
     },
-    "iomete-spark3:aws-glue-catalog:v3": {
+    "iomete:aws-glue-catalog:v3": {
       "level": "full",
-      "notes": "IOMETE Spark 3.5.9 connects to the AWS Glue Data Catalog as an external Iceberg catalog.",
+      "notes": "IOMETE Spark 4.2.1 connects to the AWS Glue Data Catalog as an external Iceberg catalog.",
       "caveats": [
-        "Not measured on IOMETE: the suite's Glue test skips outside AWS"
+        "The suite's Glue test skips here: IOMETE's primary catalog is REST, so this rating comes from IOMETE's docs"
       ],
       "links": [
         {
@@ -528,9 +549,9 @@
         }
       ]
     },
-    "iomete-spark3:rest-catalog:v2": {
+    "iomete:rest-catalog:v2": {
       "level": "full",
-      "notes": "IOMETE's managed catalog is an Iceberg REST catalog, and IOMETE Spark 3.5.9 also connects to external Iceberg REST catalogs.",
+      "notes": "IOMETE's managed catalog is an Iceberg REST catalog, and IOMETE Spark 4.2.1 also connects to external Iceberg REST catalogs.",
       "caveats": [],
       "links": [
         {
@@ -543,9 +564,9 @@
         }
       ]
     },
-    "iomete-spark3:rest-catalog:v3": {
+    "iomete:rest-catalog:v3": {
       "level": "full",
-      "notes": "IOMETE's managed catalog is an Iceberg REST catalog, and IOMETE Spark 3.5.9 also connects to external Iceberg REST catalogs.",
+      "notes": "IOMETE's managed catalog is an Iceberg REST catalog, and IOMETE Spark 4.2.1 also connects to external Iceberg REST catalogs.",
       "caveats": [],
       "links": [
         {
@@ -558,9 +579,9 @@
         }
       ]
     },
-    "iomete-spark3:unity-catalog:v2": {
+    "iomete:unity-catalog:v2": {
       "level": "full",
-      "notes": "IOMETE Spark 3.5.9 connects to Unity Catalog through its Iceberg REST endpoint, configured as an external REST catalog.",
+      "notes": "IOMETE Spark 4.2.1 connects to Unity Catalog through its Iceberg REST endpoint, configured as an external REST catalog.",
       "caveats": [
         "Not measured against Unity Catalog"
       ],
@@ -572,9 +593,9 @@
       ],
       "lastReviewed": "2026-11"
     },
-    "iomete-spark3:unity-catalog:v3": {
+    "iomete:unity-catalog:v3": {
       "level": "full",
-      "notes": "IOMETE Spark 3.5.9 connects to Unity Catalog through its Iceberg REST endpoint, configured as an external REST catalog.",
+      "notes": "IOMETE Spark 4.2.1 connects to Unity Catalog through its Iceberg REST endpoint, configured as an external REST catalog.",
       "caveats": [
         "Not measured against Unity Catalog"
       ],
@@ -586,9 +607,9 @@
       ],
       "lastReviewed": "2026-11"
     },
-    "iomete-spark3:snowflake-horizon-catalog:v2": {
+    "iomete:snowflake-horizon-catalog:v2": {
       "level": "full",
-      "notes": "IOMETE Spark 3.5.9 connects to Snowflake Horizon Catalog through its Iceberg REST endpoint, configured as an external REST catalog.",
+      "notes": "IOMETE Spark 4.2.1 connects to Snowflake Horizon Catalog through its Iceberg REST endpoint, configured as an external REST catalog.",
       "caveats": [
         "Not measured against Snowflake Horizon Catalog"
       ],
@@ -600,9 +621,9 @@
       ],
       "lastReviewed": "2026-11"
     },
-    "iomete-spark3:snowflake-horizon-catalog:v3": {
+    "iomete:snowflake-horizon-catalog:v3": {
       "level": "partial",
-      "notes": "IOMETE Spark 3.5.9 connects to Snowflake Horizon Catalog through its Iceberg REST endpoint, configured as an external REST catalog.",
+      "notes": "IOMETE Spark 4.2.1 connects to Snowflake Horizon Catalog through its Iceberg REST endpoint, configured as an external REST catalog.",
       "caveats": [
         "Not measured against Snowflake Horizon Catalog",
         "V3 table support depends on what Snowflake Horizon Catalog accepts"
@@ -615,9 +636,9 @@
       ],
       "lastReviewed": "2026-11"
     },
-    "iomete-spark3:google-lakehouse:v2": {
+    "iomete:google-lakehouse:v2": {
       "level": "partial",
-      "notes": "IOMETE Spark 3.5.9 can reach Google's Lakehouse runtime catalog through its Iceberg REST endpoint, configured as an external REST catalog.",
+      "notes": "IOMETE Spark 4.2.1 can reach Google's Lakehouse runtime catalog through its Iceberg REST endpoint, configured as an external REST catalog.",
       "caveats": [
         "Inferred from generic REST catalog support; not measured against Google Lakehouse"
       ],
@@ -629,9 +650,9 @@
       ],
       "lastReviewed": "2026-11"
     },
-    "iomete-spark3:google-lakehouse:v3": {
+    "iomete:google-lakehouse:v3": {
       "level": "partial",
-      "notes": "IOMETE Spark 3.5.9 can reach Google's Lakehouse runtime catalog through its Iceberg REST endpoint, configured as an external REST catalog.",
+      "notes": "IOMETE Spark 4.2.1 can reach Google's Lakehouse runtime catalog through its Iceberg REST endpoint, configured as an external REST catalog.",
       "caveats": [
         "Inferred from generic REST catalog support; not measured against Google Lakehouse"
       ],
@@ -643,82 +664,126 @@
       ],
       "lastReviewed": "2026-11"
     },
-    "iomete-spark3:variant-type:v2": {
+    "iomete:variant-type:v2": {
       "level": "none",
       "notes": "VARIANT is a V3 type.",
       "caveats": []
     },
-    "iomete-spark3:variant-type:v3": {
-      "level": "none",
-      "notes": "Spark 3.5 has no VARIANT type, so IOMETE Spark 3.5.9 cannot create or read VARIANT columns.",
-      "caveats": []
+    "iomete:variant-type:v3": {
+      "level": "full",
+      "notes": "IOMETE Spark 4.2.1 creates, writes and reads VARIANT columns on V3 tables (parse_json, variant_get).",
+      "caveats": [],
+      "links": [
+        {
+          "label": "IOMETE Spark 4: VARIANT data type",
+          "url": "https://iomete.com/resources/reference/spark-4-features#variant-data-type"
+        }
+      ]
     },
-    "iomete-spark3:shredded-variant:v2": {
+    "iomete:shredded-variant:v2": {
       "level": "none",
       "notes": "Shredded VARIANT is a V3 feature.",
       "caveats": []
     },
-    "iomete-spark3:shredded-variant:v3": {
-      "level": "none",
-      "notes": "Spark 3.5 has no VARIANT type, so IOMETE Spark 3.5.9 cannot write or read shredded variants.",
-      "caveats": []
+    "iomete:shredded-variant:v3": {
+      "level": "full",
+      "notes": "IOMETE Spark 4.2.1 writes shredded VARIANT columns (typed_value sub-columns) to Parquet when the write.parquet.shred-variants table property is true, and reads them back.",
+      "caveats": [
+        "Off by default: enable with the write.parquet.shred-variants table property or the spark.sql.iceberg.shred-variants session conf",
+        "Measured 2026-11-26 on IOMETE Spark 4.2.1-v1 (Iceberg 1.12.0) against IOMETE's Iceberg REST catalog: the Parquet footer has typed_value columns with write.parquet.shred-variants=true"
+      ],
+      "links": [
+        {
+          "label": "Iceberg Spark configuration",
+          "url": "https://iceberg.apache.org/docs/latest/spark-configuration/"
+        },
+        {
+          "label": "apache/iceberg#14297: writing shredded variant from Spark",
+          "url": "https://github.com/apache/iceberg/pull/14297"
+        }
+      ]
     },
-    "iomete-spark3:geometry-type:v2": {
+    "iomete:geometry-type:v2": {
       "level": "none",
       "notes": "GEOMETRY and GEOGRAPHY are V3 types.",
       "caveats": []
     },
-    "iomete-spark3:geometry-type:v3": {
-      "level": "none",
-      "notes": "Spark 3.5 has no geospatial types, so IOMETE Spark 3.5.9 cannot create or read GEOMETRY or GEOGRAPHY columns.",
-      "caveats": []
+    "iomete:geometry-type:v3": {
+      "level": "partial",
+      "notes": "IOMETE Spark 4.2.1 maps Spark GEOMETRY and GEOGRAPHY to the Iceberg V3 types and reads and writes them in Parquet data files.",
+      "caveats": [
+        "Parquet data files only",
+        "Only CRSs that Spark recognizes; GEOGRAPHY supports OGC:CRS84 with spherical edges only",
+        "Columns with mixed SRIDs cannot be written",
+        "Vectorized reads fall back to row-based reads"
+      ],
+      "links": [
+        {
+          "label": "apache/iceberg#16851: Spark geo type mapping",
+          "url": "https://github.com/apache/iceberg/pull/16851"
+        },
+        {
+          "label": "apache/iceberg#17073: Spark geo values in Parquet",
+          "url": "https://github.com/apache/iceberg/pull/17073"
+        }
+      ]
     },
-    "iomete-spark3:nanosecond-timestamps:v2": {
+    "iomete:nanosecond-timestamps:v2": {
       "level": "none",
       "notes": "Nanosecond timestamps are a V3 type.",
       "caveats": []
     },
-    "iomete-spark3:nanosecond-timestamps:v3": {
+    "iomete:nanosecond-timestamps:v3": {
       "level": "none",
-      "notes": "Spark has no nanosecond timestamp type, so IOMETE Spark 3.5.9 cannot create or read TIMESTAMP_NS columns.",
+      "notes": "Spark has no nanosecond timestamp type, so IOMETE Spark 4.2.1 cannot create or read TIMESTAMP_NS columns.",
       "caveats": []
     },
-    "iomete-spark3:unknown-type:v2": {
+    "iomete:unknown-type:v2": {
       "level": "none",
       "notes": "The unknown type is a V3 type.",
       "caveats": []
     },
-    "iomete-spark3:unknown-type:v3": {
+    "iomete:unknown-type:v3": {
       "level": "full",
-      "notes": "IOMETE Spark 3.5.9 maps Spark's VOID (NullType) columns to the Iceberg V3 unknown type.",
-      "caveats": []
+      "notes": "IOMETE Spark 4.2.1 maps Spark's VOID (NullType) columns to the Iceberg V3 unknown type.",
+      "caveats": [],
+      "links": [
+        {
+          "label": "IOMETE Spark 4: unknown column type",
+          "url": "https://iomete.com/resources/reference/spark-4-features#unknown-column-type"
+        }
+      ]
     },
-    "iomete-spark3:lineage:v2": {
+    "iomete:lineage:v2": {
       "level": "none",
       "notes": "Row lineage is a V3 feature.",
       "caveats": []
     },
-    "iomete-spark3:lineage:v3": {
+    "iomete:lineage:v3": {
       "level": "full",
-      "notes": "IOMETE Spark 3.5.9 assigns V3 row lineage and exposes the _row_id and _last_updated_sequence_number metadata columns on V3 tables.",
+      "notes": "IOMETE Spark 4.2.1 assigns V3 row lineage and exposes the _row_id and _last_updated_sequence_number metadata columns on V3 tables.",
       "caveats": [],
       "links": [
+        {
+          "label": "IOMETE Spark 4: row lineage",
+          "url": "https://iomete.com/resources/reference/spark-4-features#row-lineage"
+        },
         {
           "label": "Iceberg spec: row lineage",
           "url": "https://iceberg.apache.org/spec/#row-lineage"
         }
       ]
     },
-    "iomete-spark3:deletion-vectors:v2": {
+    "iomete:deletion-vectors:v2": {
       "level": "none",
       "notes": "Deletion vectors are a V3 feature.",
       "caveats": []
     },
-    "iomete-spark3:deletion-vectors:v3": {
+    "iomete:deletion-vectors:v3": {
       "level": "full",
-      "notes": "IOMETE Spark 3.5.9 writes V3 binary deletion vectors (Puffin files) for merge-on-read DELETE and UPDATE, and applies them on read. It also applies deletion vectors written by IOMETE Spark 4.2.1.",
+      "notes": "IOMETE Spark 4.2.1 writes V3 binary deletion vectors (Puffin files) for merge-on-read DELETE, UPDATE and MERGE INTO, and applies them on read.",
       "caveats": [
-        "Measured 2026-11-26 on IOMETE Spark 3.5.9-v1 (Iceberg 1.12.0) against IOMETE's Iceberg REST catalog; cross-version reads checked for DELETE"
+        "Measured 2026-11-26 on IOMETE Spark 4.2.1-v1 (Iceberg 1.12.0) against IOMETE's Iceberg REST catalog"
       ],
       "links": [
         {
