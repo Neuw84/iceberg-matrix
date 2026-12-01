@@ -1520,14 +1520,14 @@ def test_rest_catalog() -> TestResult:
 def test_aws_glue_catalog() -> TestResult:
     r = TestResult("aws-glue-catalog", "AWS Glue Catalog")
     r.result = "skip"
-    r.details = "Not exercised: PyIceberg's GlueCatalog needs AWS credentials and a Glue Data Catalog"
+    r.details = "Not exercised here: measured by tests/polars_cloud_catalog_tests.py (manual, needs AWS credentials)"
     return r
 
 
 def test_unity_catalog() -> TestResult:
     r = TestResult("unity-catalog", "Unity Catalog")
     r.result = "skip"
-    r.details = "Not exercised: requires a Databricks Unity Catalog endpoint"
+    r.details = "Not exercised here: measured by tests/polars_cloud_catalog_tests.py (manual, needs a Databricks workspace)"
     return r
 
 
