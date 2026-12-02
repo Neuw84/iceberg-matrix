@@ -2,8 +2,8 @@ import { useEffect, useRef } from "react";
 import type { Feature, Platform, SupportEntry, Version } from "../types";
 
 const LEVEL_BADGE: Record<string, string> = {
-  full: "bg-blue-600 text-white",
-  partial: "bg-amber-200 text-amber-900",
+  full: "bg-[#2563eb] text-[#fff]",
+  partial: "bg-amber-200 text-amber-900 dark:bg-[#b45309] dark:text-[#fff]",
   none: "bg-gray-200 text-gray-700",
   unknown: "bg-gray-100 text-gray-600",
 };

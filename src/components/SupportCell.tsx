@@ -8,16 +8,19 @@ const CONFIG: Record<
   full: {
     icon: "✓",
     label: "Full",
-    color: "text-white",
-    bg: "bg-blue-600 hover:bg-blue-700",
-    border: "border-blue-600",
+    // Literal colours: palette classes are mirrored in dark mode, which would
+    // turn this into a glaring light-blue block with dark text.
+    color: "text-[#fff]",
+    bg: "bg-[#2563eb] hover:bg-[#1d4ed8]",
+    border: "border-[#2563eb]",
   },
   partial: {
     icon: "◐",
     label: "Partial",
-    color: "text-amber-900",
-    bg: "bg-amber-200 hover:bg-amber-300",
-    border: "border-amber-300",
+    // Dark mode gets its own literal amber: the mirrored palette gives a muddy brown.
+    color: "text-amber-900 dark:text-[#fff]",
+    bg: "bg-amber-200 hover:bg-amber-300 dark:bg-[#b45309] dark:hover:bg-[#92400e]",
+    border: "border-amber-300 dark:border-[#b45309]",
   },
   none: {
     icon: "✗",

@@ -343,7 +343,7 @@ export function FilterPanel({
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder={`Filter features or ${entityNoun}…`}
-            className="w-full border border-gray-300 rounded-md px-2.5 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400"
+            className="w-full bg-white text-gray-900 placeholder-gray-500 border border-gray-300 rounded-md px-2.5 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400"
             aria-label={`Search features or ${entityNoun} by name`}
           />
           {matchedEntities > 0 && (
