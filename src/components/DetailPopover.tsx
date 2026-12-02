@@ -2,9 +2,9 @@ import { useEffect, useRef } from "react";
 import type { Feature, Platform, SupportEntry, Version } from "../types";
 
 const LEVEL_BADGE: Record<string, string> = {
-  full: "bg-green-100 text-green-800",
-  partial: "bg-amber-100 text-amber-800",
-  none: "bg-red-100 text-red-700",
+  full: "bg-blue-600 text-white",
+  partial: "bg-amber-200 text-amber-900",
+  none: "bg-gray-200 text-gray-700",
   unknown: "bg-gray-100 text-gray-600",
 };
 
@@ -230,7 +230,7 @@ export function DetailPopover({
       // Phone: the original 24rem, never wider than the screen. Tablet and up
       // get more room so long notes and caveat lists don't wrap into a tall,
       // narrow column.
-      className="w-96 max-w-[calc(100vw-2rem)] md:w-[40rem] lg:w-[48rem] bg-white border border-gray-200 rounded-xl shadow-2xl overflow-hidden"
+      className="w-96 max-w-[calc(100vw-2rem)] md:w-[40rem] lg:w-[48rem] detail-pop bg-white border border-gray-200 rounded-xl shadow-2xl overflow-hidden"
     >
       {/* Header */}
       <div className="bg-gray-50 border-b border-gray-200 px-4 py-3 flex justify-between items-start">

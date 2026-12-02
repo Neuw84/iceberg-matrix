@@ -25,10 +25,10 @@ const CATEGORY_LABELS: Record<FeatureCategory, string> = {
 const SUPPORT_LEVELS: SupportLevel[] = ["full", "partial", "none", "unknown"];
 
 const SUPPORT_COLORS: Record<SupportLevel, { active: string; inactive: string }> = {
-  full: { active: "bg-green-600 text-white border-green-600", inactive: "bg-white text-green-700 border-green-300 hover:bg-green-50" },
+  full: { active: "bg-blue-600 text-white border-blue-600", inactive: "bg-white text-blue-700 border-blue-300 hover:bg-blue-50" },
   partial: { active: "bg-amber-500 text-white border-amber-500", inactive: "bg-white text-amber-700 border-amber-300 hover:bg-amber-50" },
-  none: { active: "bg-red-500 text-white border-red-500", inactive: "bg-white text-red-600 border-red-300 hover:bg-red-50" },
-  unknown: { active: "bg-gray-500 text-white border-gray-500", inactive: "bg-white text-gray-500 border-gray-300 hover:bg-gray-50" },
+  none: { active: "bg-gray-600 text-white border-gray-600", inactive: "bg-white text-gray-700 border-gray-400 hover:bg-gray-50" },
+  unknown: { active: "bg-gray-500 text-white border-gray-500", inactive: "bg-white text-gray-500 border-dashed border-gray-300 hover:bg-gray-50" },
 };
 
 const GROUP_ORDER: PlatformGroup[] = [

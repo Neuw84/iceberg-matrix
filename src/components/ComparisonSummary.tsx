@@ -2,9 +2,9 @@ import type { CompatibilityData, Feature, Platform, Version } from "../types";
 import { computeDifferences } from "../utils/comparison";
 
 const LEVEL_STYLE: Record<string, string> = {
-  full: "text-green-700",
+  full: "text-blue-700",
   partial: "text-amber-700",
-  none: "text-red-600",
+  none: "text-gray-600",
   unknown: "text-gray-400",
 };
 
