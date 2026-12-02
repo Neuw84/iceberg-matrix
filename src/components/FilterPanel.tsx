@@ -8,6 +8,7 @@ import type {
   Version,
 } from "../types";
 import { platformMatchesQuery } from "../utils/filters";
+import { PLATFORM_LOGOS, logoThemeClass } from "./platformLogos";
 
 const CATEGORY_LABELS: Record<FeatureCategory, string> = {
   // Ingestion view; listed first so its chip leads, like its table section.
@@ -66,47 +67,6 @@ const GROUP_LOGOS: Partial<Record<PlatformGroup, string>> = {
   "Alibaba Cloud": "/logos/alibaba-cloud.svg",
 };
 
-const PLATFORM_LOGOS: Record<string, string> = {
-  "aws-athena": "/logos/aws-athena.svg",
-  "aws-athena-duckdb": "/logos/aws-athena.svg",
-  "aws-emr-glue": "/logos/spark.svg",
-  "aws-managed-flink": "/logos/flink.svg",
-  "aws-aurora": "/logos/aurora.svg",
-  databricks: "/logos/databricks.svg",
-  snowflake: "/logos/snowflake.svg",
-  dremio: "/logos/dremio.svg",
-  "dremio-open-catalog": "/logos/dremio.svg",
-  duckdb: "/logos/duckdb.svg",
-  clickhouse: "/logos/clickhouse.svg",
-  spark: "/logos/spark.svg",
-  "spark-gluten": "/logos/spark.svg",
-  "spark-comet": "/logos/spark.svg",
-  iomete: "/logos/iomete.svg",
-  flink: "/logos/flink.svg",
-  daft: "/logos/daft.svg",
-  polars: "/logos/polars.svg",
-  doris: "/logos/doris.svg",
-  starrocks: "/logos/starrocks.svg",
-  phoenixai: "/logos/phoenixai.svg",
-  databend: "/logos/databend.svg",
-  trino: "/logos/trino.svg",
-  impala: "/logos/impala.png",
-  starburst: "/logos/starburst.svg",
-  "oracle-26ai": "/logos/oracle.svg",
-  "kafka-connect": "/logos/kafka-connect.svg",
-  "olake-go": "/logos/olake.svg",
-  pixeltable: "/logos/pixeltable.png",
-  arc: "/logos/arc.svg",
-  "fivetran-managed-data-lake": "/logos/fivetran.svg",
-  "fivetran-catalog": "/logos/fivetran.svg",
-  "google-bigquery": "/logos/bigquery.svg",
-  "google-dataproc": "/logos/dataproc.svg",
-  "azure-fabric": "/logos/fabric.png",
-  "alibaba-realtime-flink": "/logos/flink.svg",
-  "alibaba-emr-spark": "/logos/spark.svg",
-  "alibaba-maxcompute": "/logos/alibaba-cloud.svg",
-  "alibaba-hologres": "/logos/alibaba-cloud.svg",
-};
 
 interface FilterPanelProps {
   filters: FilterState;
@@ -436,7 +396,7 @@ export function FilterPanel({
                       aria-label={`Filter by ${p.name}`}
                     >
                       {PLATFORM_LOGOS[p.id] && (
-                        <img src={PLATFORM_LOGOS[p.id]} alt="" width={12} height={12} decoding="async" className="w-3 h-3 inline-block mr-0.5 -mt-px dark:brightness-0 dark:invert" />
+                        <img src={PLATFORM_LOGOS[p.id]} alt="" width={12} height={12} decoding="async" className={`w-3 h-3 inline-block mr-0.5 -mt-px ${logoThemeClass(PLATFORM_LOGOS[p.id])}`} />
                       )}
                       {p.name}
                     </button>

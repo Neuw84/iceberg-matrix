@@ -17,6 +17,7 @@ import { getSupportEntry } from "../utils/support";
 import { FeatureRow } from "./FeatureRow";
 import type { VersionEntry } from "./DetailPopover";
 import { ENGINE_COL_MAX_WIDTH, ENGINE_COL_WIDTH, NAME_COL_WIDTH } from "./matrixLayout";
+import { PLATFORM_LOGOS, logoThemeClass } from "./platformLogos";
 import { GRID_KEYS, nextGridButton } from "./gridNavigation";
 import { CATEGORY_COLORS, CATEGORY_LABELS, CATEGORY_ORDER } from "./categories";
 
@@ -25,58 +26,6 @@ const DetailPopover = lazy(() =>
   import("./DetailPopover").then((m) => ({ default: m.DetailPopover })),
 );
 
-/** Map platform IDs to logo filenames in /logos/ — only correct matches */
-const PLATFORM_LOGOS: Record<string, string> = {
-  "aws-athena": "/logos/aws-athena.svg",
-  "aws-athena-duckdb": "/logos/aws-athena.svg",
-  "aws-emr": "/logos/spark.svg",
-  "aws-glue": "/logos/aws-glue.svg",
-  "aws-managed-flink": "/logos/flink.svg",
-  "aws-redshift-s3": "/logos/aws-redshift.svg",
-  "aws-aurora": "/logos/aurora.svg",
-  databricks: "/logos/databricks.svg",
-  snowflake: "/logos/snowflake.svg",
-  duckdb: "/logos/duckdb.svg",
-  clickhouse: "/logos/clickhouse.svg",
-  "spark": "/logos/spark.svg",
-  "spark-gluten": "/logos/spark.svg",
-  "spark-comet": "/logos/spark.svg",
-  iomete: "/logos/iomete.svg",
-  "flink": "/logos/flink.svg",
-  pyiceberg: "/logos/pyiceberg.svg",
-  daft: "/logos/daft.svg",
-  polars: "/logos/polars.svg",
-  doris: "/logos/doris.svg",
-  starrocks: "/logos/starrocks.svg",
-  phoenixai: "/logos/phoenixai.svg",
-  databend: "/logos/databend.svg",
-  starburst: "/logos/starburst.svg",
-  trino: "/logos/trino.svg",
-  impala: "/logos/impala.png",
-  "oracle-26ai": "/logos/oracle.svg",
-  "kafka-connect": "/logos/kafka-connect.svg",
-  "olake-go": "/logos/olake.svg",
-  pixeltable: "/logos/pixeltable.png",
-  arc: "/logos/arc.svg",
-  "fivetran-managed-data-lake": "/logos/fivetran.svg",
-  "fivetran-catalog": "/logos/fivetran.svg",
-  "google-bigquery": "/logos/bigquery.svg",
-  "google-dataproc": "/logos/dataproc.svg",
-  "azure-fabric": "/logos/fabric.png",
-  "alibaba-realtime-flink": "/logos/flink.svg",
-  "alibaba-emr-spark": "/logos/spark.svg",
-  "alibaba-maxcompute": "/logos/alibaba-cloud.svg",
-  "alibaba-hologres": "/logos/alibaba-cloud.svg",
-  dremio: "/logos/dremio.svg",
-  // Catalogs view. Only vendors with a logo already in /logos are mapped; the
-  // rest (Polaris, Gravitino, Lakekeeper, Nessie, Unity OSS) render name-only.
-  "snowflake-horizon": "/logos/snowflake.svg",
-  "dremio-open-catalog": "/logos/dremio.svg",
-  "aws-glue-data-catalog": "/logos/aws-glue.svg",
-  "databricks-unity": "/logos/databricks.svg",
-  "google-lakehouse-runtime-catalog": "/logos/bigquery.svg",
-  "microsoft-onelake": "/logos/fabric.png",
-};
 
 interface PopoverState {
   platform: Platform;
@@ -455,7 +404,7 @@ export function CompatibilityMatrix({
                           // matrix: fetch them as they scroll into view.
                           loading="lazy"
                           decoding="async"
-                          className="w-4 h-4 opacity-60 dark:brightness-0 dark:invert"
+                          className={`w-4 h-4 opacity-60 ${logoThemeClass(PLATFORM_LOGOS[p.id])}`}
                         />
                       )}
                       <span className="text-[10px] font-semibold text-gray-700 leading-tight">
