@@ -1,4 +1,4 @@
-import { Fragment, useState, useMemo, useCallback, lazy, Suspense } from "react";
+import { Fragment, useState, useMemo, useCallback, useRef, lazy, Suspense } from "react";
 import type { KeyboardEvent } from "react";
 import type {
   AwsS3Mode,
@@ -115,6 +115,31 @@ interface CompatibilityMatrixProps {
   onBigqueryModeChange?: (mode: BigQueryTableMode) => void;
 }
 
+/** Share of features an engine supports, one thin bar per selected version. */
+function CoverageBars({
+  name,
+  rows,
+}: {
+  name: string;
+  rows: { version: Version; full: number; partial: number; rest: number }[];
+}) {
+  if (rows.length === 0) return null;
+  const say = (r: (typeof rows)[number]) =>
+    `${r.version === "current" ? "" : `${r.version.toUpperCase()} `}${r.full} full, ${r.partial} partial, ${r.rest} none or unknown`;
+  const summary = `${name} coverage: ${rows.map(say).join("; ")}`;
+  return (
+    <span role="img" aria-label={summary} title={summary} className="flex w-full max-w-[84px] flex-col gap-0.5 py-0.5">
+      {rows.map((r) => (
+        <span key={r.version} className="cov-bar flex h-1 overflow-hidden rounded-full bg-gray-200">
+          <span className="bg-blue-600" style={{ flexGrow: r.full }} />
+          <span className="bg-amber-400" style={{ flexGrow: r.partial }} />
+          <span style={{ flexGrow: r.rest }} />
+        </span>
+      ))}
+    </span>
+  );
+}
+
 export function CompatibilityMatrix({
   data,
   filters,
@@ -145,6 +170,43 @@ export function CompatibilityMatrix({
     }
     return map;
   }, [data]);
+
+  // Per engine and selected version: how many of the dataset's features are
+  // full / partial / neither. Counted over every feature (not the filtered
+  // rows), so the bar describes the engine, not the current filter.
+  const coverage = useMemo(() => {
+    const map = new Map<string, { version: Version; full: number; partial: number; rest: number }[]>();
+    for (const p of data.platforms) {
+      map.set(
+        p.id,
+        versions.map((version) => {
+          let full = 0;
+          let partial = 0;
+          for (const f of data.features) {
+            const level = data.support[`${p.id}:${f.id}:${version}`]?.level;
+            if (level === "full") full += 1;
+            else if (level === "partial") partial += 1;
+          }
+          return { version, full, partial, rest: data.features.length - full - partial };
+        }),
+      );
+    }
+    return map;
+  }, [data, versions]);
+
+  // Column highlight on hover, without re-rendering the grid: one CSS rule,
+  // rewritten when the pointer moves to another column.
+  const hoverStyleRef = useRef<HTMLStyleElement>(null);
+  const hoverColRef = useRef(-1);
+  const setHoverCol = useCallback((col: number) => {
+    if (col === hoverColRef.current) return;
+    hoverColRef.current = col;
+    if (!hoverStyleRef.current) return;
+    hoverStyleRef.current.textContent =
+      col < 1
+        ? ""
+        : `.matrix-wrapper tbody tr:not(.category-row) > td:nth-child(${col + 1}){background-color:rgb(var(--c-blue-500) / 0.1)}`;
+  }, []);
 
   const grouped = useMemo(
     () =>
@@ -281,6 +343,7 @@ export function CompatibilityMatrix({
       <div className="sm:hidden text-center text-[10px] text-gray-400 py-1 bg-gray-50 border-b border-gray-100">
         ← Scroll horizontally to see all platforms →
       </div>
+      <style ref={hoverStyleRef} />
       <div className="overflow-x-auto matrix-wrapper">
         <table
           onKeyDown={handleGridKeyDown}
@@ -398,6 +461,7 @@ export function CompatibilityMatrix({
                       <span className="text-[10px] font-semibold text-gray-700 leading-tight">
                         {p.name}
                       </span>
+                      <CoverageBars name={p.name} rows={coverage.get(p.id) ?? []} />
                       {suiteByPlatform.has(p.id) && (
                         <span
                           className="inline-flex items-center gap-0.5 rounded-full bg-indigo-50 px-1.5 text-[9px] font-semibold text-indigo-700"
@@ -449,7 +513,13 @@ export function CompatibilityMatrix({
               })}
             </tr>
           </thead>
-          <tbody>
+          <tbody
+            onMouseOver={(e) => {
+              const td = (e.target as HTMLElement).closest<HTMLTableCellElement>('td[role="gridcell"]');
+              setHoverCol(td ? td.cellIndex : -1);
+            }}
+            onMouseLeave={() => setHoverCol(-1)}
+          >
             {grouped.map((group) => {
               const isCollapsed = collapsedCategories.has(group.category);
               return (

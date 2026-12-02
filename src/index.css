@@ -41,9 +41,12 @@
     z-index: 20;
   }
 
-  /* Subtle row hover */
-  .matrix-wrapper tbody tr:hover td {
-    background-color: rgba(59, 130, 246, 0.03);
+  /* Row hover; the hovered column is tinted by a rule CompatibilityMatrix writes */
+  .matrix-wrapper tbody td {
+    transition: background-color 120ms ease;
+  }
+  .matrix-wrapper tbody tr:not(.category-row):hover td {
+    background-color: rgb(var(--c-blue-500) / 0.1);
   }
   .matrix-wrapper tbody tr:hover td:first-child {
     background-color: rgb(var(--c-gray-50));
@@ -58,5 +61,29 @@
   .collapsible-content {
     overflow: hidden;
     transition: max-height 0.3s ease-out, opacity 0.2s ease-out;
+  }
+
+  /* Coverage bars grow in, the detail dialog fades in */
+  .cov-bar {
+    transform-origin: left center;
+    animation: cov-grow 600ms ease-out both;
+  }
+  .detail-pop {
+    animation: pop-in 160ms ease-out both;
+  }
+  @keyframes cov-grow {
+    from { transform: scaleX(0); }
+  }
+  @keyframes pop-in {
+    from { opacity: 0; transform: translateY(8px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cov-bar,
+    .detail-pop {
+      animation: none;
+    }
+    .matrix-wrapper tbody td {
+      transition: none;
+    }
   }
 }
