@@ -131,7 +131,7 @@ function CoverageBars({
     <span role="img" aria-label={summary} title={summary} className="flex w-full max-w-[84px] flex-col gap-0.5 py-0.5">
       {rows.map((r) => (
         <span key={r.version} className="cov-bar flex h-1 overflow-hidden rounded-full bg-gray-200">
-          <span className="bg-blue-600" style={{ flexGrow: r.full }} />
+          <span className="bg-[#3b82f6]" style={{ flexGrow: r.full }} />
           <span className="bg-amber-400" style={{ flexGrow: r.partial }} />
           <span style={{ flexGrow: r.rest }} />
         </span>
