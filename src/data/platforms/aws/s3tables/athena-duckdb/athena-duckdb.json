@@ -2,7 +2,7 @@
   "platforms": [
     {
       "id": "aws-athena-duckdb",
-      "name": "Athena DuckDB (Preview)",
+      "name": "Athena SQL (duck)",
       "vendor": "AWS",
       "category": "cloud",
       "group": "AWS",
