@@ -619,7 +619,7 @@
       "notes": "Measured (Polars 2.2.0, PyIceberg 0.12.0): Polars read and wrote through two PyIceberg catalog types: the Iceberg REST catalog and a SQL (SQLite) catalog. The catalog= argument accepts any PyIceberg catalog or a polars IcebergCatalogConfig, so Polars has no catalog client of its own.",
       "caveats": [
         "Catalog support is whatever PyIceberg provides",
-        "Only the REST catalog (Apache Polaris) and a SQL catalog (SQLite) were exercised. Glue, Hive, DynamoDB and the other PyIceberg catalog types were not tested, and the Glue test only reports skip"
+        "Only the REST catalog (Apache Polaris) and a SQL catalog (SQLite) were exercised. Hive, DynamoDB and the other PyIceberg catalog types were not tested. Glue, Unity Catalog and Google Lakehouse are measured in their own cells"
       ],
       "links": [
         {
@@ -715,10 +715,12 @@
       ]
     },
     "polars:aws-glue-catalog:v2": {
-      "level": "partial",
-      "notes": "Polars takes any PyIceberg catalog as catalog=, and PyIceberg ships a Glue catalog, so Polars can attach to AWS Glue. Rated partial because this pairing has not been measured.",
+      "level": "full",
+      "notes": "Measured (Polars 2.2.0, PyIceberg 0.12.0) with tests/polars_cloud_catalog_tests.py against AWS Glue's Iceberg REST endpoint (SigV4), on a format-version 2 table: SQL CREATE TABLE and INSERT, write_iceberg and sink_iceberg appends, scan_iceberg by name with catalog=, SQL UPDATE / DELETE / MERGE and time travel to the first snapshot, all through Polars.",
       "caveats": [
-        "Inferred from the Polars and PyIceberg docs. The suite's Glue test only reports skip (it would need AWS credentials and a Glue Data Catalog), so no run has ever exercised it"
+        "The catalog connection is a PyIceberg RestCatalog on Glue's Iceberg REST endpoint; PyIceberg's GlueCatalog was not tested",
+        "Needs AWS credentials, so the test runs by hand, not in CI; run with POLARS_GLUE_REGION, POLARS_GLUE_ACCOUNT and POLARS_GLUE_LOCATION",
+        "Glue's REST endpoint rejects a nested namespace, so a table is named <namespace>.<table>"
       ],
       "links": [
         {
@@ -778,10 +780,11 @@
       ]
     },
     "polars:unity-catalog:v2": {
-      "level": "partial",
-      "notes": "Unity Catalog exposes an Iceberg REST API that PyIceberg's REST catalog can talk to, and Polars accepts that catalog. Rated partial because this pairing has not been measured.",
+      "level": "full",
+      "notes": "Measured (Polars 2.2.0, PyIceberg 0.12.0) with tests/polars_cloud_catalog_tests.py against Databricks Unity Catalog's Iceberg REST API (vended credentials), on a format-version 2 table: SQL CREATE TABLE and INSERT, write_iceberg and sink_iceberg appends, scan_iceberg by name with catalog=, SQL UPDATE / DELETE / MERGE and time travel to the first snapshot, all through Polars.",
       "caveats": [
-        "Inferred from the Polars and PyIceberg docs. The suite's Unity Catalog test only reports skip (it would need a Databricks endpoint), so no run has ever exercised it"
+        "The catalog connection is a PyIceberg RestCatalog with vended credentials",
+        "Needs a Databricks workspace and token, so the test runs by hand, not in CI; run with DATABRICKS_HOST, DATABRICKS_TOKEN and POLARS_UNITY_CATALOG"
       ],
       "links": [
         {
@@ -834,10 +837,11 @@
       ]
     },
     "polars:google-lakehouse:v2": {
-      "level": "partial",
-      "notes": "Google Lakehouse exposes a standard Iceberg REST catalog and Polars can attach to any PyIceberg REST catalog, so it can read its tables. Rated partial because this specific pairing has not been measured end to end.",
+      "level": "full",
+      "notes": "Measured (Polars 2.2.0, PyIceberg 0.12.0) with tests/polars_cloud_catalog_tests.py against the Google Lakehouse runtime catalog's Iceberg REST API (vended credentials), on a format-version 2 table: SQL CREATE TABLE and INSERT, write_iceberg and sink_iceberg appends, scan_iceberg by name with catalog=, SQL UPDATE / DELETE / MERGE and time travel to the first snapshot, all through Polars.",
       "caveats": [
-        "Inferred from generic Iceberg REST catalog support. The suite has no test for Google Lakehouse and it was never run against one"
+        "The catalog connection is a PyIceberg RestCatalog with vended credentials",
+        "Needs a Google Cloud project and token, so the test runs by hand, not in CI; run with GCP_PROJECT, GCP_ACCESS_TOKEN and POLARS_GCP_WAREHOUSE"
       ],
       "links": [
         {

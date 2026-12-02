@@ -66,6 +66,8 @@ export const SUITES: SuiteConfig[] = [
   { file: "tests/databricks_feature_tests.py", platform: "databricks", versions: V2, runs: "manual" },
   { file: "tests/snowflake_feature_tests.py", platform: "snowflake", versions: V2, runs: "manual" },
   { file: "tests/bigquery_feature_tests.py", platform: "google-bigquery", versions: BOTH, runs: "manual" },
+  // Polars' cloud catalog cells (Glue, Unity, Google Lakehouse), with the accounts' credentials.
+  { file: "tests/polars_cloud_catalog_tests.py", platform: "polars", versions: V2, runs: "manual" },
   // Managed Spark runs the Spark suite on a serverless batch through
   // tests/gcp/managed_spark_entrypoint.py, against the Lakehouse catalog.
   { file: "tests/iceberg_feature_tests.py", platform: "google-dataproc", versions: BOTH, runs: "manual" },
