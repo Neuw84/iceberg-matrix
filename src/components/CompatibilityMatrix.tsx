@@ -28,6 +28,7 @@ const DetailPopover = lazy(() =>
 /** Map platform IDs to logo filenames in /logos/ — only correct matches */
 const PLATFORM_LOGOS: Record<string, string> = {
   "aws-athena": "/logos/aws-athena.svg",
+  "aws-athena-duckdb": "/logos/aws-athena.svg",
   "aws-emr": "/logos/spark.svg",
   "aws-glue": "/logos/aws-glue.svg",
   "aws-managed-flink": "/logos/flink.svg",

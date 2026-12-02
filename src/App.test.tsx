@@ -352,18 +352,18 @@ describe('Matrix filters', () => {
     expect(within(grid()).getAllByText(/Athena/).length).toBeGreaterThan(0)
 
     fireEvent.change(screen.getByRole('textbox', { name: 'Search features or engines by name' }), {
-      target: { value: 'duckdb' },
+      target: { value: 'clickhouse' },
     })
-    // Only the DuckDB column is left...
+    // Only the ClickHouse column is left...
     await waitFor(() =>
       expect(within(grid()).queryByText(/Athena/)).not.toBeInTheDocument()
     )
-    expect(within(grid()).getByText(/DuckDB/)).toBeInTheDocument()
+    expect(within(grid()).getByText(/ClickHouse/)).toBeInTheDocument()
     // ...with all the feature rows still shown (it is not also a feature filter).
     expect(within(grid()).getByText('Position Deletes')).toBeInTheDocument()
     expect(within(grid()).getByText('Hidden Partitioning')).toBeInTheDocument()
     // A hint says what matched.
-    expect(screen.getByText(/Showing 1 engine matching “duckdb”/)).toBeInTheDocument()
+    expect(screen.getByText(/Showing 1 engine matching “clickhouse”/)).toBeInTheDocument()
   })
 
   it('matches an engine by vendor and keeps all of its variants', async () => {
@@ -376,7 +376,7 @@ describe('Matrix filters', () => {
     )
     const grid = screen.getByRole('grid')
     expect(within(grid).getAllByText(/Athena/).length).toBeGreaterThan(0)
-    expect(within(grid).queryByText(/DuckDB/)).not.toBeInTheDocument()
+    expect(within(grid).queryByText(/ClickHouse/)).not.toBeInTheDocument()
   })
 
   it('prefers the engine over a feature with the same word', async () => {
