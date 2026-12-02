@@ -47,8 +47,12 @@ export const PLATFORM_LOGOS: Record<string, string> = {
   "alibaba-maxcompute": "/logos/alibaba-cloud.svg",
   "alibaba-hologres": "/logos/alibaba-cloud.svg",
   dremio: "/logos/dremio.svg",
-  // Catalogs view. Only vendors with a logo already in /logos are mapped; the
-  // rest (Polaris, Gravitino, Lakekeeper, Nessie, Unity OSS) render name-only.
+  // Catalogs view. Open-source catalogs use their project's own mark.
+  "apache-polaris": "/logos/polaris.svg",
+  "apache-gravitino": "/logos/gravitino.svg",
+  lakekeeper: "/logos/lakekeeper.svg",
+  "project-nessie": "/logos/nessie.svg",
+  "unity-catalog-oss": "/logos/unity-catalog.svg",
   "snowflake-horizon": "/logos/snowflake.svg",
   "dremio-open-catalog": "/logos/dremio.svg",
   "aws-glue-data-catalog": "/logos/aws-glue.svg",
