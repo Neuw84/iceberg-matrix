@@ -12,8 +12,9 @@ import featuresJson from "./features.json";
 // Which features each engine feature suite tests (see ./test-coverage.ts).
 import testCoverage from "virtual:test-coverage";
 
-// --- AWS S3 buckets engines (order: athena, emr, glue, managed-flink, redshift-s3) ---
+// --- AWS S3 buckets engines (order: athena, athena-duckdb, emr, glue, managed-flink, redshift-s3) ---
 import bAthena from "./platforms/aws/s3buckets/athena/athena.json";
+import bAthenaDuckdb from "./platforms/aws/s3buckets/athena-duckdb/athena-duckdb.json";
 import bEmr from "./platforms/aws/s3buckets/emr/emr.json";
 import bGlue from "./platforms/aws/s3buckets/glue/glue.json";
 import bManagedFlink from "./platforms/aws/s3buckets/managed-flink/managed-flink.json";
@@ -107,7 +108,7 @@ const postSnowflakeEngines: EngineFile[] = [
   oracle26ai,
 ];
 
-const awsBucketsEngines: EngineFile[] = [bAthena, bEmr, bGlue, bManagedFlink, bRedshift, bAurora];
+const awsBucketsEngines: EngineFile[] = [bAthena, bAthenaDuckdb, bEmr, bGlue, bManagedFlink, bRedshift, bAurora];
 
 // Pure merge: concatenate platforms in input order (AWS engines first, then
 // the mode-selected BigQuery file at the head of the GCP block, then the other

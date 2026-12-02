@@ -68,6 +68,7 @@ const GROUP_LOGOS: Partial<Record<PlatformGroup, string>> = {
 
 const PLATFORM_LOGOS: Record<string, string> = {
   "aws-athena": "/logos/aws-athena.svg",
+  "aws-athena-duckdb": "/logos/aws-athena.svg",
   "aws-emr-glue": "/logos/spark.svg",
   "aws-managed-flink": "/logos/flink.svg",
   "aws-aurora": "/logos/aurora.svg",

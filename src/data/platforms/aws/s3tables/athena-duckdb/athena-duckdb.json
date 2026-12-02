@@ -1,0 +1,996 @@
+{
+  "platforms": [
+    {
+      "id": "aws-athena-duckdb",
+      "name": "Athena DuckDB (Preview)",
+      "vendor": "AWS",
+      "category": "cloud",
+      "group": "AWS",
+      "docUrl": "https://docs.aws.amazon.com/athena/latest/ug/use-duckdb.html"
+    }
+  ],
+  "support": {
+    "aws-athena-duckdb:position-deletes:v2": {
+      "level": "full",
+      "notes": "UPDATE and DELETE write row-level changes to S3 Tables (s3tablescatalog/<table-bucket>) in merge-on-read mode, which on a V2 table means positional delete files (the DuckDB Iceberg extension writes positional deletes, never equality deletes).",
+      "caveats": [
+        "MERGE INTO is not supported in the Preview"
+      ],
+      "links": [
+        {
+          "label": "DuckDB engine: INSERT, UPDATE, DELETE",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-statement-dml.html"
+        },
+        {
+          "label": "DuckDB Iceberg: writing to Iceberg",
+          "url": "https://duckdb.org/docs/2.0/core_extensions/iceberg/writing_to_iceberg"
+        }
+      ]
+    },
+    "aws-athena-duckdb:position-deletes:v3": {
+      "level": "full",
+      "notes": "On a V3 table UPDATE and DELETE are merge-on-read and encode deleted rows as Puffin deletion vectors, the V3 form of a position delete (AWS lists deletion vectors among the engine's Iceberg V3 features; iceberg_files exposes referenced_data_file and content_offset for them).",
+      "caveats": [
+        "MERGE INTO is not supported in the Preview"
+      ],
+      "links": [
+        {
+          "label": "DuckDB engine: INSERT, UPDATE, DELETE",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-statement-dml.html"
+        },
+        {
+          "label": "DuckDB engine: Iceberg functions",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-functions-iceberg.html"
+        },
+        {
+          "label": "DuckDB Iceberg: writing to Iceberg",
+          "url": "https://duckdb.org/docs/2.0/core_extensions/iceberg/writing_to_iceberg"
+        }
+      ]
+    },
+    "aws-athena-duckdb:equality-deletes:v2": {
+      "level": "none",
+      "notes": "Not supported as a write operation: UPDATE/DELETE are merge-on-read with positional deletes (V2) or deletion vectors (V3), never equality deletes. iceberg_partitions reports equality_delete_record_count for tables written by other engines.",
+      "caveats": [
+        "Inferred from the DuckDB Iceberg extension this engine runs; not stated explicitly in the Athena docs and not measured here (reading equality deletes)"
+      ],
+      "links": [
+        {
+          "label": "DuckDB engine: INSERT, UPDATE, DELETE",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-statement-dml.html"
+        },
+        {
+          "label": "DuckDB engine: Iceberg functions",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-functions-iceberg.html"
+        }
+      ]
+    },
+    "aws-athena-duckdb:equality-deletes:v3": {
+      "level": "none",
+      "notes": "Not supported as a write operation: UPDATE/DELETE are merge-on-read with positional deletes (V2) or deletion vectors (V3), never equality deletes. iceberg_partitions reports equality_delete_record_count for tables written by other engines.",
+      "caveats": [
+        "Inferred from the DuckDB Iceberg extension this engine runs; not stated explicitly in the Athena docs and not measured here (reading equality deletes)"
+      ],
+      "links": [
+        {
+          "label": "DuckDB engine: INSERT, UPDATE, DELETE",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-statement-dml.html"
+        },
+        {
+          "label": "DuckDB engine: Iceberg functions",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-functions-iceberg.html"
+        }
+      ]
+    },
+    "aws-athena-duckdb:merge-on-read:v2": {
+      "level": "full",
+      "notes": "\"UPDATE and DELETE write row-level changes to Iceberg tables in merge-on-read mode.\" UPDATE fails on a table whose write.update.mode is copy-on-write until it is set to merge-on-read.",
+      "caveats": [
+        "A table with write.update.mode = copy-on-write must be switched with ALTER TABLE ... SET ('write.update.mode' = 'merge-on-read') before UPDATE",
+        "MERGE INTO is not supported in the Preview"
+      ],
+      "links": [
+        {
+          "label": "DuckDB engine: INSERT, UPDATE, DELETE",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-statement-dml.html"
+        },
+        {
+          "label": "DuckDB engine: Glue Data Catalog and S3 Tables",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-glue-catalog.html"
+        }
+      ]
+    },
+    "aws-athena-duckdb:merge-on-read:v3": {
+      "level": "full",
+      "notes": "Merge-on-read on V3 tables, with deleted rows written as deletion vectors.",
+      "caveats": [
+        "MERGE INTO is not supported in the Preview"
+      ],
+      "links": [
+        {
+          "label": "DuckDB engine: INSERT, UPDATE, DELETE",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-statement-dml.html"
+        },
+        {
+          "label": "DuckDB Iceberg: writing to Iceberg",
+          "url": "https://duckdb.org/docs/2.0/core_extensions/iceberg/writing_to_iceberg"
+        }
+      ]
+    },
+    "aws-athena-duckdb:copy-on-write:v2": {
+      "level": "none",
+      "notes": "\"DuckDB does not support copy-on-write mode.\" UPDATE fails on a table whose write.update.mode is copy-on-write.",
+      "caveats": [
+        "Read capability: can read copy-on-write tables written by other engines"
+      ],
+      "links": [
+        {
+          "label": "DuckDB engine: INSERT, UPDATE, DELETE",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-statement-dml.html"
+        },
+        {
+          "label": "DuckDB engine: Glue Data Catalog and S3 Tables",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-glue-catalog.html"
+        }
+      ]
+    },
+    "aws-athena-duckdb:copy-on-write:v3": {
+      "level": "none",
+      "notes": "\"DuckDB does not support copy-on-write mode.\" UPDATE fails on a table whose write.update.mode is copy-on-write.",
+      "caveats": [
+        "Read capability: can read copy-on-write tables written by other engines"
+      ],
+      "links": [
+        {
+          "label": "DuckDB engine: INSERT, UPDATE, DELETE",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-statement-dml.html"
+        },
+        {
+          "label": "DuckDB engine: Glue Data Catalog and S3 Tables",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-glue-catalog.html"
+        }
+      ]
+    },
+    "aws-athena-duckdb:schema-evolution:v2": {
+      "level": "full",
+      "notes": "ALTER TABLE ADD COLUMN, DROP COLUMN and RENAME COLUMN are supported on Iceberg tables; ADD/DROP only change the table definition and do not rewrite data files.",
+      "caveats": [
+        "ALTER TABLE ... RENAME TO is not supported (use CTAS + DROP)",
+        "ADD COLUMN fails with NOT NULL / UNIQUE constraints or with an expression or struct default"
+      ],
+      "links": [
+        {
+          "label": "DuckDB engine: ALTER / DROP TABLE",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-statement-alter-drop-table.html"
+        },
+        {
+          "label": "DuckDB engine: Glue Data Catalog and S3 Tables",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-glue-catalog.html"
+        }
+      ]
+    },
+    "aws-athena-duckdb:schema-evolution:v3": {
+      "level": "full",
+      "notes": "ALTER TABLE ADD COLUMN, DROP COLUMN and RENAME COLUMN are supported on Iceberg tables; ADD/DROP only change the table definition and do not rewrite data files.",
+      "caveats": [
+        "ALTER TABLE ... RENAME TO is not supported (use CTAS + DROP)",
+        "ADD COLUMN fails with NOT NULL / UNIQUE constraints or with an expression or struct default"
+      ],
+      "links": [
+        {
+          "label": "DuckDB engine: ALTER / DROP TABLE",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-statement-alter-drop-table.html"
+        },
+        {
+          "label": "DuckDB engine: Glue Data Catalog and S3 Tables",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-glue-catalog.html"
+        }
+      ]
+    },
+    "aws-athena-duckdb:type-promotion:v2": {
+      "level": "partial",
+      "notes": "ALTER TABLE ... ALTER COLUMN ... TYPE is documented as \"widening only\"; the Athena docs give no explicit list of promotions. The DuckDB extension performs int -> bigint, float -> double and decimal widening.",
+      "caveats": [
+        "No explicit promotion list in the Athena docs",
+        "Cross-engine reads of DuckDB-promoted files are not guaranteed (Spark's vectorized reader failed on int -> bigint with DuckDB OSS)"
+      ],
+      "links": [
+        {
+          "label": "DuckDB engine: ALTER / DROP TABLE",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-statement-alter-drop-table.html"
+        },
+        {
+          "label": "DuckDB Iceberg: writing to Iceberg",
+          "url": "https://duckdb.org/docs/2.0/core_extensions/iceberg/writing_to_iceberg"
+        }
+      ]
+    },
+    "aws-athena-duckdb:type-promotion:v3": {
+      "level": "partial",
+      "notes": "Same widening-only ALTER COLUMN TYPE as V2. Known issue: changing a V3 date column to timestamp breaks Spark reads and can make DuckDB drop rows.",
+      "caveats": [
+        "Known issue: V3 date -> timestamp promotion breaks Spark reads",
+        "No explicit promotion list in the Athena docs"
+      ],
+      "links": [
+        {
+          "label": "DuckDB engine: ALTER / DROP TABLE",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-statement-alter-drop-table.html"
+        },
+        {
+          "label": "DuckDB engine: troubleshooting and known issues",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-troubleshooting.html"
+        }
+      ]
+    },
+    "aws-athena-duckdb:column-default-values:v2": {
+      "level": "none",
+      "notes": "Column default values are a V3 feature; \"An Iceberg table in format version 2 does not accept a DEFAULT value.\"",
+      "caveats": [],
+      "links": [
+        {
+          "label": "DuckDB engine: ALTER / DROP TABLE",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-statement-alter-drop-table.html"
+        }
+      ]
+    },
+    "aws-athena-duckdb:column-default-values:v3": {
+      "level": "partial",
+      "notes": "DEFAULT values are accepted on V3 tables (ADD COLUMN ... DEFAULT with a constant), with documented known issues.",
+      "caveats": [
+        "Known issue: a V3 table fails to load when a struct, list or map column has a non-null default",
+        "Known issue: a non-null whole-STRUCT default is accepted but rows are written with NULL",
+        "DEFAULT now() gives every row the time of the ALTER",
+        "Expression and struct defaults are rejected by ADD COLUMN"
+      ],
+      "links": [
+        {
+          "label": "DuckDB engine: ALTER / DROP TABLE",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-statement-alter-drop-table.html"
+        },
+        {
+          "label": "DuckDB engine: troubleshooting and known issues",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-troubleshooting.html"
+        }
+      ]
+    },
+    "aws-athena-duckdb:table-creation:v2": {
+      "level": "full",
+      "notes": "CREATE TABLE and CTAS create Iceberg tables with WITH (type = 'ICEBERG', 'format-version' = '2').",
+      "caveats": [
+        "S3 Tables: CREATE TABLE / CTAS without a location; DROP TABLE deletes the data"
+      ],
+      "links": [
+        {
+          "label": "DuckDB engine: CREATE TABLE",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-statement-create-table.html"
+        },
+        {
+          "label": "DuckDB engine: Glue Data Catalog and S3 Tables",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-glue-catalog.html"
+        }
+      ]
+    },
+    "aws-athena-duckdb:table-creation:v3": {
+      "level": "full",
+      "notes": "CREATE TABLE and CTAS create Iceberg tables with WITH (type = 'ICEBERG', 'format-version' = '3').",
+      "caveats": [
+        "S3 Tables: CREATE TABLE / CTAS without a location; DROP TABLE deletes the data",
+        "Athena engine version 3 cannot read format-version 3 tables and a table cannot be downgraded; AWS advises keeping shared tables at V2"
+      ],
+      "links": [
+        {
+          "label": "DuckDB engine: CREATE TABLE",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-statement-create-table.html"
+        },
+        {
+          "label": "DuckDB engine: Glue Data Catalog and S3 Tables",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-glue-catalog.html"
+        }
+      ]
+    },
+    "aws-athena-duckdb:hidden-partitioning:v2": {
+      "level": "full",
+      "notes": "PARTITIONED BY accepts the year, month, day, hour, bucket(n, col) and truncate(w, col) transforms when creating a table.",
+      "caveats": [],
+      "links": [
+        {
+          "label": "DuckDB engine: CREATE TABLE",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-statement-create-table.html"
+        },
+        {
+          "label": "DuckDB engine: Glue Data Catalog and S3 Tables",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-glue-catalog.html"
+        }
+      ]
+    },
+    "aws-athena-duckdb:hidden-partitioning:v3": {
+      "level": "full",
+      "notes": "PARTITIONED BY accepts the year, month, day, hour, bucket(n, col) and truncate(w, col) transforms when creating a table.",
+      "caveats": [],
+      "links": [
+        {
+          "label": "DuckDB engine: CREATE TABLE",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-statement-create-table.html"
+        },
+        {
+          "label": "DuckDB engine: Glue Data Catalog and S3 Tables",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-glue-catalog.html"
+        }
+      ]
+    },
+    "aws-athena-duckdb:partition-evolution:v2": {
+      "level": "none",
+      "notes": "Not supported: \"You cannot add, drop, or rename the partitions of an Iceberg table.\" The DuckDB OSS ALTER TABLE ... SET PARTITIONED BY is not available in the Preview.",
+      "caveats": [
+        "Read capability: reads tables whose spec was evolved by another engine (iceberg_partition_specs lists the specs)"
+      ],
+      "links": [
+        {
+          "label": "DuckDB engine: Glue Data Catalog and S3 Tables",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-glue-catalog.html"
+        },
+        {
+          "label": "DuckDB engine: ALTER / DROP TABLE",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-statement-alter-drop-table.html"
+        }
+      ]
+    },
+    "aws-athena-duckdb:partition-evolution:v3": {
+      "level": "none",
+      "notes": "Not supported: \"You cannot add, drop, or rename the partitions of an Iceberg table.\" The DuckDB OSS ALTER TABLE ... SET PARTITIONED BY is not available in the Preview.",
+      "caveats": [
+        "Read capability: reads tables whose spec was evolved by another engine (iceberg_partition_specs lists the specs)"
+      ],
+      "links": [
+        {
+          "label": "DuckDB engine: Glue Data Catalog and S3 Tables",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-glue-catalog.html"
+        },
+        {
+          "label": "DuckDB engine: ALTER / DROP TABLE",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-statement-alter-drop-table.html"
+        }
+      ]
+    },
+    "aws-athena-duckdb:multi-arg-transforms:v2": {
+      "level": "none",
+      "notes": "Multi-argument transforms is a V3 feature; not applicable to V2",
+      "caveats": []
+    },
+    "aws-athena-duckdb:multi-arg-transforms:v3": {
+      "level": "none",
+      "notes": "Not documented; partition DDL takes single-column transforms only, and the DuckDB Iceberg extension rejects multi-argument transforms (\"Multi-argument transforms are not supported yet!\").",
+      "caveats": [
+        "Inferred from the DuckDB Iceberg extension this engine runs; not stated explicitly in the Athena docs and not measured here"
+      ],
+      "links": [
+        {
+          "label": "DuckDB engine: CREATE TABLE",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-statement-create-table.html"
+        },
+        {
+          "label": "DuckDB Iceberg: writing to Iceberg",
+          "url": "https://duckdb.org/docs/2.0/core_extensions/iceberg/writing_to_iceberg"
+        }
+      ]
+    },
+    "aws-athena-duckdb:time-travel:v2": {
+      "level": "full",
+      "notes": "SELECT ... AT (VERSION => snapshot_id) and AT (TIMESTAMP => ts) read earlier snapshots.",
+      "caveats": [
+        "Branches and tags cannot be read by name; use a ref's snapshot_id from iceberg_refs with AT (VERSION => ...)"
+      ],
+      "links": [
+        {
+          "label": "DuckDB engine: time travel",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-statement-select-time-travel.html"
+        }
+      ]
+    },
+    "aws-athena-duckdb:time-travel:v3": {
+      "level": "full",
+      "notes": "SELECT ... AT (VERSION => snapshot_id) and AT (TIMESTAMP => ts) read earlier snapshots.",
+      "caveats": [
+        "Branches and tags cannot be read by name; use a ref's snapshot_id from iceberg_refs with AT (VERSION => ...)"
+      ],
+      "links": [
+        {
+          "label": "DuckDB engine: time travel",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-statement-select-time-travel.html"
+        }
+      ]
+    },
+    "aws-athena-duckdb:table-maintenance:v2": {
+      "level": "none",
+      "notes": "OPTIMIZE and VACUUM are not supported (\"Use an engine version 3 workgroup\"), and the Athena function list has no compaction, snapshot-expiry, rollback or orphan-file function (DuckDB OSS's iceberg_rewrite_data_files is not exposed).",
+      "caveats": [
+        "Run maintenance from an Athena engine version 3 workgroup or rely on S3 Tables / Glue automatic optimization"
+      ],
+      "links": [
+        {
+          "label": "DuckDB engine: SQL reference",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-sql-reference.html"
+        },
+        {
+          "label": "DuckDB engine: Iceberg functions",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-functions-iceberg.html"
+        }
+      ]
+    },
+    "aws-athena-duckdb:table-maintenance:v3": {
+      "level": "none",
+      "notes": "OPTIMIZE and VACUUM are not supported (\"Use an engine version 3 workgroup\"), and the Athena function list has no compaction, snapshot-expiry, rollback or orphan-file function (DuckDB OSS's iceberg_rewrite_data_files is not exposed).",
+      "caveats": [
+        "Run maintenance from an Athena engine version 3 workgroup or rely on S3 Tables / Glue automatic optimization"
+      ],
+      "links": [
+        {
+          "label": "DuckDB engine: SQL reference",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-sql-reference.html"
+        },
+        {
+          "label": "DuckDB engine: Iceberg functions",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-functions-iceberg.html"
+        }
+      ]
+    },
+    "aws-athena-duckdb:branching-tagging:v2": {
+      "level": "none",
+      "notes": "Branches and tags cannot be created, written or queried by name. iceberg_refs lists a table's refs, and a ref's snapshot_id can be read with AT (VERSION => ...).",
+      "caveats": [
+        "iceberg_refs lists branches and tags (read-only)"
+      ],
+      "links": [
+        {
+          "label": "DuckDB engine: time travel",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-statement-select-time-travel.html"
+        },
+        {
+          "label": "DuckDB engine: Iceberg functions",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-functions-iceberg.html"
+        }
+      ]
+    },
+    "aws-athena-duckdb:branching-tagging:v3": {
+      "level": "none",
+      "notes": "Branches and tags cannot be created, written or queried by name. iceberg_refs lists a table's refs, and a ref's snapshot_id can be read with AT (VERSION => ...).",
+      "caveats": [
+        "iceberg_refs lists branches and tags (read-only)"
+      ],
+      "links": [
+        {
+          "label": "DuckDB engine: time travel",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-statement-select-time-travel.html"
+        },
+        {
+          "label": "DuckDB engine: Iceberg functions",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-functions-iceberg.html"
+        }
+      ]
+    },
+    "aws-athena-duckdb:read-support:v2": {
+      "level": "full",
+      "notes": "Reads V1 and V2 Iceberg tables: S3 Tables (s3tablescatalog/<table-bucket>).",
+      "caveats": [
+        "Preview: AWS recommends keeping production workloads on Athena engine version 3 until GA",
+        "Multi-node execution is limited to Parquet data",
+        "S3 Tables: statements fail when the table bucket integration uses Lake Formation access control (IAM access control works)"
+      ],
+      "links": [
+        {
+          "label": "Athena powered by DuckDB",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/use-duckdb.html"
+        },
+        {
+          "label": "DuckDB engine: Glue Data Catalog and S3 Tables",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-glue-catalog.html"
+        }
+      ]
+    },
+    "aws-athena-duckdb:read-support:v3": {
+      "level": "partial",
+      "notes": "\"DuckDB reads format version 1, and it reads and writes format versions 2 and 3.\" Known issues limit some V3 reads.",
+      "caveats": [
+        "A query result cannot contain a VARIANT value (cast to JSON or VARCHAR)",
+        "Reading a V3 unknown-type column fails when a data file contains its field",
+        "A V3 table fails to load when a struct, list or map column has a non-null default",
+        "Athena engine version 3 cannot read format-version 3 tables and a table cannot be downgraded; AWS advises keeping shared tables at V2",
+        "Preview: AWS recommends keeping production workloads on Athena engine version 3 until GA",
+        "S3 Tables: statements fail when the table bucket integration uses Lake Formation access control (IAM access control works)"
+      ],
+      "links": [
+        {
+          "label": "DuckDB engine: Glue Data Catalog and S3 Tables",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-glue-catalog.html"
+        },
+        {
+          "label": "DuckDB engine: troubleshooting and known issues",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-troubleshooting.html"
+        }
+      ]
+    },
+    "aws-athena-duckdb:write-insert:v2": {
+      "level": "full",
+      "notes": "INSERT INTO and CTAS write V2 Iceberg tables (S3 Tables (s3tablescatalog/<table-bucket>)).",
+      "caveats": [
+        "Known issue: every INSERT fails when write.parquet.compression-level is set with gzip or brotli",
+        "A write that fails with a transient error may already be committed; check iceberg_snapshots before retrying",
+        "S3 Tables: statements fail when the table bucket integration uses Lake Formation access control (IAM access control works)"
+      ],
+      "links": [
+        {
+          "label": "DuckDB engine: INSERT, UPDATE, DELETE",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-statement-dml.html"
+        },
+        {
+          "label": "DuckDB engine: Glue Data Catalog and S3 Tables",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-glue-catalog.html"
+        },
+        {
+          "label": "DuckDB engine: troubleshooting and known issues",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-troubleshooting.html"
+        }
+      ]
+    },
+    "aws-athena-duckdb:write-insert:v3": {
+      "level": "full",
+      "notes": "INSERT INTO and CTAS write V3 Iceberg tables (S3 Tables (s3tablescatalog/<table-bucket>)).",
+      "caveats": [
+        "Known issue: every INSERT fails when write.parquet.compression-level is set with gzip or brotli",
+        "A write that fails with a transient error may already be committed; check iceberg_snapshots before retrying",
+        "S3 Tables: statements fail when the table bucket integration uses Lake Formation access control (IAM access control works)"
+      ],
+      "links": [
+        {
+          "label": "DuckDB engine: INSERT, UPDATE, DELETE",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-statement-dml.html"
+        },
+        {
+          "label": "DuckDB engine: Glue Data Catalog and S3 Tables",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-glue-catalog.html"
+        },
+        {
+          "label": "DuckDB engine: troubleshooting and known issues",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-troubleshooting.html"
+        }
+      ]
+    },
+    "aws-athena-duckdb:write-merge-update-delete:v2": {
+      "level": "partial",
+      "notes": "UPDATE and DELETE are supported (merge-on-read); MERGE INTO is not supported in the Preview. Each statement commits one snapshot; transactions are not supported.",
+      "caveats": [
+        "MERGE INTO not supported in the Preview",
+        "UPDATE fails on tables with write.update.mode = copy-on-write",
+        "TRUNCATE is not supported on S3 Tables"
+      ],
+      "links": [
+        {
+          "label": "DuckDB engine: INSERT, UPDATE, DELETE",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-statement-dml.html"
+        },
+        {
+          "label": "DuckDB engine: Glue Data Catalog and S3 Tables",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-glue-catalog.html"
+        }
+      ]
+    },
+    "aws-athena-duckdb:write-merge-update-delete:v3": {
+      "level": "partial",
+      "notes": "UPDATE and DELETE are supported (merge-on-read); MERGE INTO is not supported in the Preview. Each statement commits one snapshot; transactions are not supported.",
+      "caveats": [
+        "MERGE INTO not supported in the Preview",
+        "UPDATE fails on tables with write.update.mode = copy-on-write",
+        "TRUNCATE is not supported on S3 Tables"
+      ],
+      "links": [
+        {
+          "label": "DuckDB engine: INSERT, UPDATE, DELETE",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-statement-dml.html"
+        },
+        {
+          "label": "DuckDB engine: Glue Data Catalog and S3 Tables",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-glue-catalog.html"
+        }
+      ]
+    },
+    "aws-athena-duckdb:catalog-integration:v2": {
+      "level": "full",
+      "notes": "S3 Tables are queried as \"s3tablescatalog/<table-bucket>\" (each namespace is a database) through the Glue Data Catalog integration; reads, CREATE TABLE, CTAS, INSERT, UPDATE and DELETE are supported.",
+      "caveats": [
+        "No other catalogs can be attached (ATTACH is not supported)",
+        "No cross-account catalogs, Lake Formation or federated catalogs",
+        "S3 Tables: statements fail when the table bucket integration uses Lake Formation access control (IAM access control works)"
+      ],
+      "links": [
+        {
+          "label": "DuckDB engine: Glue Data Catalog and S3 Tables",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-glue-catalog.html"
+        },
+        {
+          "label": "DuckDB engine: permissions",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-permissions.html"
+        }
+      ]
+    },
+    "aws-athena-duckdb:catalog-integration:v3": {
+      "level": "full",
+      "notes": "S3 Tables are queried as \"s3tablescatalog/<table-bucket>\" (each namespace is a database) through the Glue Data Catalog integration; reads, CREATE TABLE, CTAS, INSERT, UPDATE and DELETE are supported.",
+      "caveats": [
+        "No other catalogs can be attached (ATTACH is not supported)",
+        "No cross-account catalogs, Lake Formation or federated catalogs",
+        "S3 Tables: statements fail when the table bucket integration uses Lake Formation access control (IAM access control works)"
+      ],
+      "links": [
+        {
+          "label": "DuckDB engine: Glue Data Catalog and S3 Tables",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-glue-catalog.html"
+        },
+        {
+          "label": "DuckDB engine: permissions",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-permissions.html"
+        }
+      ]
+    },
+    "aws-athena-duckdb:statistics:v2": {
+      "level": "full",
+      "notes": "Column statistics in manifests are used for planning (iceberg_scan_plan drops files whose statistics show no match) and are readable through iceberg_column_stats, iceberg_files (readable_metrics) and iceberg_partition_stats; DuckDB writes column statistics on its own writes.",
+      "caveats": [],
+      "links": [
+        {
+          "label": "DuckDB engine: Iceberg functions",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-functions-iceberg.html"
+        },
+        {
+          "label": "DuckDB Iceberg: writing to Iceberg",
+          "url": "https://duckdb.org/docs/2.0/core_extensions/iceberg/writing_to_iceberg"
+        }
+      ]
+    },
+    "aws-athena-duckdb:statistics:v3": {
+      "level": "full",
+      "notes": "Column statistics in manifests are used for planning (iceberg_scan_plan drops files whose statistics show no match) and are readable through iceberg_column_stats, iceberg_files (readable_metrics) and iceberg_partition_stats; DuckDB writes column statistics on its own writes.",
+      "caveats": [],
+      "links": [
+        {
+          "label": "DuckDB engine: Iceberg functions",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-functions-iceberg.html"
+        },
+        {
+          "label": "DuckDB Iceberg: writing to Iceberg",
+          "url": "https://duckdb.org/docs/2.0/core_extensions/iceberg/writing_to_iceberg"
+        }
+      ]
+    },
+    "aws-athena-duckdb:bloom-filters:v2": {
+      "level": "none",
+      "notes": "Not supported: bloom-filter table properties are ignored (\"Row-group, object-storage layout, delete-file, per-column stats and bloom ... properties are ignored\").",
+      "caveats": [],
+      "links": [
+        {
+          "label": "DuckDB engine: troubleshooting and known issues",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-troubleshooting.html"
+        }
+      ]
+    },
+    "aws-athena-duckdb:bloom-filters:v3": {
+      "level": "none",
+      "notes": "Not supported: bloom-filter table properties are ignored (\"Row-group, object-storage layout, delete-file, per-column stats and bloom ... properties are ignored\").",
+      "caveats": [],
+      "links": [
+        {
+          "label": "DuckDB engine: troubleshooting and known issues",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-troubleshooting.html"
+        }
+      ]
+    },
+    "aws-athena-duckdb:aws-glue-catalog:v2": {
+      "level": "full",
+      "notes": "S3 Tables are reached through the AWS Glue Data Catalog's s3tablescatalog integration, in the workgroup's Region.",
+      "caveats": [
+        "No cross-account catalogs or Lake Formation-registered locations",
+        "S3 Tables: statements fail when the table bucket integration uses Lake Formation access control (IAM access control works)"
+      ],
+      "links": [
+        {
+          "label": "DuckDB engine: Glue Data Catalog and S3 Tables",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-glue-catalog.html"
+        }
+      ]
+    },
+    "aws-athena-duckdb:aws-glue-catalog:v3": {
+      "level": "full",
+      "notes": "S3 Tables are reached through the AWS Glue Data Catalog's s3tablescatalog integration, in the workgroup's Region.",
+      "caveats": [
+        "No cross-account catalogs or Lake Formation-registered locations",
+        "S3 Tables: statements fail when the table bucket integration uses Lake Formation access control (IAM access control works)"
+      ],
+      "links": [
+        {
+          "label": "DuckDB engine: Glue Data Catalog and S3 Tables",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-glue-catalog.html"
+        }
+      ]
+    },
+    "aws-athena-duckdb:rest-catalog:v2": {
+      "level": "none",
+      "notes": "S3 Tables are reached through the Glue s3tablescatalog integration, not by attaching an Iceberg REST endpoint; the engine cannot ATTACH any other catalog.",
+      "caveats": [
+        "ATTACH is not supported"
+      ],
+      "links": [
+        {
+          "label": "DuckDB engine: Glue Data Catalog and S3 Tables",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-glue-catalog.html"
+        },
+        {
+          "label": "DuckDB engine: SQL reference",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-sql-reference.html"
+        }
+      ]
+    },
+    "aws-athena-duckdb:rest-catalog:v3": {
+      "level": "none",
+      "notes": "S3 Tables are reached through the Glue s3tablescatalog integration, not by attaching an Iceberg REST endpoint; the engine cannot ATTACH any other catalog.",
+      "caveats": [
+        "ATTACH is not supported"
+      ],
+      "links": [
+        {
+          "label": "DuckDB engine: Glue Data Catalog and S3 Tables",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-glue-catalog.html"
+        },
+        {
+          "label": "DuckDB engine: SQL reference",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-sql-reference.html"
+        }
+      ]
+    },
+    "aws-athena-duckdb:unity-catalog:v2": {
+      "level": "none",
+      "notes": "Not supported: only the Glue Data Catalog and S3 Tables are reachable; the engine cannot ATTACH Unity Catalog or any other REST catalog, and federated catalogs are not supported.",
+      "caveats": [],
+      "links": [
+        {
+          "label": "DuckDB engine: Glue Data Catalog and S3 Tables",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-glue-catalog.html"
+        },
+        {
+          "label": "DuckDB engine: SQL reference",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-sql-reference.html"
+        }
+      ]
+    },
+    "aws-athena-duckdb:unity-catalog:v3": {
+      "level": "none",
+      "notes": "Not supported: only the Glue Data Catalog and S3 Tables are reachable; the engine cannot ATTACH Unity Catalog or any other REST catalog, and federated catalogs are not supported.",
+      "caveats": [],
+      "links": [
+        {
+          "label": "DuckDB engine: Glue Data Catalog and S3 Tables",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-glue-catalog.html"
+        },
+        {
+          "label": "DuckDB engine: SQL reference",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-sql-reference.html"
+        }
+      ]
+    },
+    "aws-athena-duckdb:snowflake-horizon-catalog:v2": {
+      "level": "none",
+      "notes": "Not supported: only the Glue Data Catalog and S3 Tables are reachable; the engine cannot ATTACH Snowflake Horizon or any other REST catalog, and federated catalogs are not supported.",
+      "caveats": [],
+      "links": [
+        {
+          "label": "DuckDB engine: Glue Data Catalog and S3 Tables",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-glue-catalog.html"
+        },
+        {
+          "label": "DuckDB engine: SQL reference",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-sql-reference.html"
+        }
+      ]
+    },
+    "aws-athena-duckdb:snowflake-horizon-catalog:v3": {
+      "level": "none",
+      "notes": "Not supported: only the Glue Data Catalog and S3 Tables are reachable; the engine cannot ATTACH Snowflake Horizon or any other REST catalog, and federated catalogs are not supported.",
+      "caveats": [],
+      "links": [
+        {
+          "label": "DuckDB engine: Glue Data Catalog and S3 Tables",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-glue-catalog.html"
+        },
+        {
+          "label": "DuckDB engine: SQL reference",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-sql-reference.html"
+        }
+      ]
+    },
+    "aws-athena-duckdb:google-lakehouse:v2": {
+      "level": "none",
+      "notes": "Not supported: only the Glue Data Catalog and S3 Tables are reachable; the engine cannot ATTACH the Google Lakehouse runtime catalog or any other REST catalog, and federated catalogs are not supported.",
+      "caveats": [],
+      "links": [
+        {
+          "label": "DuckDB engine: Glue Data Catalog and S3 Tables",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-glue-catalog.html"
+        },
+        {
+          "label": "DuckDB engine: SQL reference",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-sql-reference.html"
+        }
+      ]
+    },
+    "aws-athena-duckdb:google-lakehouse:v3": {
+      "level": "none",
+      "notes": "Not supported: only the Glue Data Catalog and S3 Tables are reachable; the engine cannot ATTACH the Google Lakehouse runtime catalog or any other REST catalog, and federated catalogs are not supported.",
+      "caveats": [],
+      "links": [
+        {
+          "label": "DuckDB engine: Glue Data Catalog and S3 Tables",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-glue-catalog.html"
+        },
+        {
+          "label": "DuckDB engine: SQL reference",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-sql-reference.html"
+        }
+      ]
+    },
+    "aws-athena-duckdb:variant-type:v2": {
+      "level": "none",
+      "notes": "Variant type is a V3 feature; not applicable to V2",
+      "caveats": []
+    },
+    "aws-athena-duckdb:variant-type:v3": {
+      "level": "partial",
+      "notes": "VARIANT columns are supported on format-version 3 tables (\"A GEOMETRY or VARIANT column needs format version 3\"); values can be read and queried.",
+      "caveats": [
+        "Known issue: a query result cannot contain a VARIANT value; cast it to JSON or VARCHAR"
+      ],
+      "links": [
+        {
+          "label": "DuckDB engine: CREATE TABLE",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-statement-create-table.html"
+        },
+        {
+          "label": "DuckDB engine: troubleshooting and known issues",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-troubleshooting.html"
+        }
+      ]
+    },
+    "aws-athena-duckdb:shredded-variant:v2": {
+      "level": "none",
+      "notes": "Shredded variant is a V3 feature; not applicable to V2",
+      "caveats": []
+    },
+    "aws-athena-duckdb:shredded-variant:v3": {
+      "level": "full",
+      "notes": "New Iceberg tables get write.parquet.shred-variants = true by default, so VARIANT columns are written shredded (the DuckDB writer chooses the shredded fields).",
+      "caveats": [
+        "No user-facing control over which fields are shredded"
+      ],
+      "links": [
+        {
+          "label": "DuckDB engine: CREATE TABLE",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-statement-create-table.html"
+        },
+        {
+          "label": "DuckDB Iceberg: writing to Iceberg",
+          "url": "https://duckdb.org/docs/2.0/core_extensions/iceberg/writing_to_iceberg"
+        }
+      ]
+    },
+    "aws-athena-duckdb:geometry-type:v2": {
+      "level": "none",
+      "notes": "Geometry type is a V3 feature; not applicable to V2",
+      "caveats": []
+    },
+    "aws-athena-duckdb:geometry-type:v3": {
+      "level": "partial",
+      "notes": "GEOMETRY columns are supported on format-version 3 tables. GEOGRAPHY is not documented, and DuckDB 2.0 cannot open a table with a GEOGRAPHY column.",
+      "caveats": [
+        "GEOGRAPHY not supported",
+        "Inferred from the DuckDB Iceberg extension this engine runs; not stated explicitly in the Athena docs and not measured here (GEOGRAPHY)"
+      ],
+      "links": [
+        {
+          "label": "DuckDB engine: CREATE TABLE",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-statement-create-table.html"
+        },
+        {
+          "label": "DuckDB Iceberg: writing to Iceberg",
+          "url": "https://duckdb.org/docs/2.0/core_extensions/iceberg/writing_to_iceberg"
+        }
+      ]
+    },
+    "aws-athena-duckdb:nanosecond-timestamps:v2": {
+      "level": "none",
+      "notes": "Nanosecond timestamps is a V3 feature; not applicable to V2",
+      "caveats": []
+    },
+    "aws-athena-duckdb:nanosecond-timestamps:v3": {
+      "level": "partial",
+      "notes": "TIMESTAMP_NS / TIMESTAMPTZ_NS appear as supported input types of iceberg_bucket, and the DuckDB extension reads and writes them on V3 tables; the Athena docs do not otherwise describe the type.",
+      "caveats": [
+        "Inferred from the DuckDB Iceberg extension this engine runs; not stated explicitly in the Athena docs and not measured here"
+      ],
+      "links": [
+        {
+          "label": "DuckDB engine: Iceberg functions",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-functions-iceberg.html"
+        },
+        {
+          "label": "DuckDB Iceberg: writing to Iceberg",
+          "url": "https://duckdb.org/docs/2.0/core_extensions/iceberg/writing_to_iceberg"
+        }
+      ]
+    },
+    "aws-athena-duckdb:unknown-type:v2": {
+      "level": "none",
+      "notes": "Unknown type is a V3 feature; not applicable to V2",
+      "caveats": []
+    },
+    "aws-athena-duckdb:unknown-type:v3": {
+      "level": "partial",
+      "notes": "Tables with an unknown-type column can be opened, but \"Reading a V3 unknown column fails when a data file contains its field.\"",
+      "caveats": [
+        "Known issue: reading fails when a data file contains the unknown column's field",
+        "No SQL spelling to declare an unknown-type column"
+      ],
+      "links": [
+        {
+          "label": "DuckDB engine: troubleshooting and known issues",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-troubleshooting.html"
+        }
+      ]
+    },
+    "aws-athena-duckdb:lineage:v2": {
+      "level": "none",
+      "notes": "Lineage is a V3 feature; not applicable to V2",
+      "caveats": []
+    },
+    "aws-athena-duckdb:lineage:v3": {
+      "level": "partial",
+      "notes": "iceberg_files returns first_row_id, and the DuckDB Iceberg extension writes row lineage (next-row-id / first-row-id, _row_id kept on UPDATE) on V3 tables; Athena's docs do not describe lineage further.",
+      "caveats": [
+        "Inferred from the DuckDB Iceberg extension this engine runs; not stated explicitly in the Athena docs and not measured here"
+      ],
+      "links": [
+        {
+          "label": "DuckDB engine: Iceberg functions",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-functions-iceberg.html"
+        },
+        {
+          "label": "DuckDB Iceberg: writing to Iceberg",
+          "url": "https://duckdb.org/docs/2.0/core_extensions/iceberg/writing_to_iceberg"
+        }
+      ]
+    },
+    "aws-athena-duckdb:deletion-vectors:v2": {
+      "level": "none",
+      "notes": "Deletion vectors is a V3 feature; not applicable to V2",
+      "caveats": []
+    },
+    "aws-athena-duckdb:deletion-vectors:v3": {
+      "level": "full",
+      "notes": "UPDATE and DELETE on a V3 table write Puffin deletion vectors (merge-on-read); AWS lists deletion vectors among the engine's Iceberg V3 features, and iceberg_files exposes referenced_data_file / content_offset.",
+      "caveats": [
+        "MERGE INTO is not supported in the Preview"
+      ],
+      "links": [
+        {
+          "label": "DuckDB engine: INSERT, UPDATE, DELETE",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-statement-dml.html"
+        },
+        {
+          "label": "DuckDB engine: Iceberg functions",
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/duckdb-functions-iceberg.html"
+        },
+        {
+          "label": "DuckDB Iceberg: writing to Iceberg",
+          "url": "https://duckdb.org/docs/2.0/core_extensions/iceberg/writing_to_iceberg"
+        }
+      ]
+    }
+  }
+}

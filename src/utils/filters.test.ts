@@ -36,13 +36,17 @@ describe("search", () => {
   const all = applyFilters(data, base);
 
   it("narrows to the matching engines and keeps every feature row", () => {
-    const { platforms, features } = search("duckdb");
-    expect(platforms.map((p) => p.id)).toEqual(["duckdb"]);
+    const { platforms, features } = search("clickhouse");
+    expect(platforms.map((p) => p.id)).toEqual(["clickhouse"]);
     expect(features.map((f) => f.id)).toEqual(all.features.map((f) => f.id));
   });
 
   it("matches case-insensitively and ignores surrounding whitespace", () => {
-    expect(search("  DuckDB ").platforms.map((p) => p.id)).toEqual(["duckdb"]);
+    expect(search("  ClickHouse ").platforms.map((p) => p.id)).toEqual(["clickhouse"]);
+  });
+
+  it("matches a word anywhere in the name (Athena DuckDB is found by duckdb)", () => {
+    expect(search("duckdb").platforms.map((p) => p.id)).toEqual(["aws-athena-duckdb", "duckdb"]);
   });
 
   it("matches on vendor, so one word finds a whole vendor's engines", () => {

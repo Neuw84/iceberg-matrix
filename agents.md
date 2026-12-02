@@ -40,12 +40,14 @@ A React single-page application that displays an interactive compatibility matri
 │   │       ├── aws/                  # split first by S3 mode, then by engine
 │   │       │   ├── s3buckets/        # AWS in S3-buckets mode (exported as `data`)
 │   │       │   │   ├── athena/athena.json
+│   │       │   │   ├── athena-duckdb/athena-duckdb.json   # Athena powered by DuckDB (Preview), docs-based
 │   │       │   │   ├── emr/emr.json
 │   │       │   │   ├── glue/glue.json
 │   │       │   │   ├── managed-flink/managed-flink.json
 │   │       │   │   └── redshift-s3/redshift-s3.json
 │   │       │   └── s3tables/         # AWS in S3-Tables mode (lazy chunk, loaded on demand)
 │   │       │       ├── athena/athena.json
+│   │       │       ├── athena-duckdb/athena-duckdb.json
 │   │       │       ├── emr/emr.json
 │   │       │       ├── glue/glue.json
 │   │       │       ├── managed-flink/managed-flink.json
@@ -148,13 +150,15 @@ Two engines within the same vendor must never derive to the same subfolder name.
 
 ### AWS dual-mode layout
 
-AWS is split first by S3 mode and then by engine. `aws/s3buckets/` and `aws/s3tables/` each contain the same per-engine subfolders — `athena`, `emr`, `glue`, `managed-flink`, `redshift-s3`. The two modes hold separate compatibility data for S3 buckets vs S3 Tables.
+AWS is split first by S3 mode and then by engine. `aws/s3buckets/` and `aws/s3tables/` each contain the same per-engine subfolders — `athena`, `athena-duckdb`, `emr`, `glue`, `managed-flink`, `redshift-s3`. The two modes hold separate compatibility data for S3 buckets vs S3 Tables.
+
+`athena-duckdb` (platform id `aws-athena-duckdb`, "Athena DuckDB (Preview)") is the Athena engine powered by DuckDB, in preview since December 2026, rendered as its own column next to `athena` (Athena engine version 3, Trino-based). Its cells come from the Athena DuckDB user guide (`docs.aws.amazon.com/athena/latest/ug/use-duckdb.html` and the `duckdb-*` pages), not from a feature suite. Where the Athena docs are silent, the rating falls back to the measured DuckDB OSS data (`oss/duckdb/duckdb.json`), with an "Inferred from the DuckDB Iceberg extension" caveat and at most `partial`. Main differences from DuckDB OSS: no MERGE INTO, no partition evolution (`SET PARTITIONED BY`), no compaction or other maintenance function, no ATTACH (only the Glue Data Catalog and S3 Tables through `s3tablescatalog`), and V3 known issues (a query result cannot contain a VARIANT, nested non-null defaults, unknown-type reads). Athena engine version 3 cannot read V3 tables, so V3 table-creation and read cells carry that caveat.
 
 ### How the loader merges the data
 
 `src/data/load-data.ts` uses explicit static imports of each engine's JSON file (no `import.meta.glob`) and concatenates them in a fixed order:
 
-- AWS engines first, in the order `athena`, `emr`, `glue`, `managed-flink`, `redshift-s3`.
+- AWS engines first, in the order `athena`, `athena-duckdb`, `emr`, `glue`, `managed-flink`, `redshift-s3`.
 - Then the non-AWS vendors in the order `gcp`, `azure`, `databricks`, `snowflake`, `oss`.
 
 The **default** dataset (`data`: S3 buckets + Snowflake managed) is built eagerly and ships in the first-load bundle, so the page renders with no loading step. The other three (AWS mode × Snowflake mode) combinations need the S3 Tables files and/or the Snowflake external file, which live in `src/data/engine-variants/` and are fetched on demand through `loadEngineData(awsS3Mode, snowflakeMode)` (cached, so each dataset keeps a stable object identity for React memoization). `peekEngineData` returns an already-loaded dataset synchronously. `features` and `versions` come unchanged from `features.json`. The fixed import order makes the merged platform order and support map deterministic, independent of filesystem enumeration. `src/data/load-data.test.ts` loads all four through `loadEngineData`, so it validates the real lazy path.
