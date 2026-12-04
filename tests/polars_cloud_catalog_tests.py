@@ -3,10 +3,11 @@
 Polars cloud catalog tests (manual).
 
 Measures the Polars catalog cells that need a cloud account: AWS Glue, Databricks
-Unity Catalog and the Google Lakehouse runtime catalog. Each test runs one V2 round
-trip through the catalog, every step through Polars: SQL CREATE TABLE and INSERT,
-``write_iceberg`` and ``sink_iceberg`` appends, ``scan_iceberg`` by name with
-``catalog=``, SQL UPDATE / DELETE / MERGE and time travel to the first snapshot.
+Unity Catalog, the Google Lakehouse runtime catalog and Snowflake Horizon Catalog.
+Each test runs one V2 round trip through the catalog, every step through Polars:
+SQL CREATE TABLE and INSERT, ``write_iceberg`` and ``sink_iceberg`` appends,
+``scan_iceberg`` by name with ``catalog=``, SQL UPDATE / DELETE / MERGE and time
+travel to the first snapshot.
 PyIceberg only builds the catalog connection Polars needs, creates and drops the
 namespace, and confirms the table's format version. V3 is not measured: Polars does
 not write V3 tables (see tests/polars_feature_tests.py).
@@ -27,6 +28,12 @@ Environment variables:
     Google Lakehouse (Iceberg REST API, vended credentials):
         GCP_PROJECT, GCP_ACCESS_TOKEN (e.g. `gcloud auth print-access-token`),
         POLARS_GCP_WAREHOUSE (gs:// warehouse)
+    Snowflake Horizon Catalog (Iceberg REST API, vended credentials):
+        POLARS_SNOWFLAKE_ACCOUNT (account identifier, the host name before
+        .snowflakecomputing.com, e.g. <org>-<account>), SNOWFLAKE_PAT (a programmatic
+        access token), POLARS_SNOWFLAKE_ROLE (the role the token is limited to),
+        POLARS_SNOWFLAKE_DATABASE (database to create a schema in. Its CATALOG parameter
+        is 'SNOWFLAKE')
     REPO_ROOT, REPORT_DIR as in the other suites
 
 Requirements: as tests/polars_feature_tests.py, plus s3fs for Glue (PyIceberg's FsspecFileIO).
@@ -52,7 +59,10 @@ try:
     POLARS_ICEBERG_VERSION = importlib.metadata.version("polars-iceberg")
 except importlib.metadata.PackageNotFoundError:
     POLARS_ICEBERG_VERSION = "not installed"
-SECRETS = ("DATABRICKS_TOKEN", "GCP_ACCESS_TOKEN", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN", "AWS_ACCESS_KEY_ID")
+SECRETS = (
+    "DATABRICKS_TOKEN", "GCP_ACCESS_TOKEN", "SNOWFLAKE_PAT",
+    "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN", "AWS_ACCESS_KEY_ID",
+)
 
 
 def _redact(text: str) -> str:
@@ -198,10 +208,26 @@ def test_google_lakehouse() -> TestResult:
     }))
 
 
+def test_snowflake_horizon() -> TestResult:
+    r = TestResult("snowflake-horizon-catalog", "Snowflake Horizon Catalog", "v2")
+    account, token = os.environ.get("POLARS_SNOWFLAKE_ACCOUNT"), os.environ.get("SNOWFLAKE_PAT")
+    role, database = os.environ.get("POLARS_SNOWFLAKE_ROLE"), os.environ.get("POLARS_SNOWFLAKE_DATABASE")
+    if not (account and token and role and database):
+        r.details = ("Not exercised: set POLARS_SNOWFLAKE_ACCOUNT, SNOWFLAKE_PAT, POLARS_SNOWFLAKE_ROLE "
+                     "and POLARS_SNOWFLAKE_DATABASE")
+        return r
+    return _round_trip(r, lambda: load_catalog("polars_snowflake", **{
+        "type": "rest", "uri": f"https://{account}.snowflakecomputing.com/polaris/api/catalog",
+        "warehouse": database, "credential": token, "scope": f"session:role:{role}",
+        "header.X-Iceberg-Access-Delegation": "vended-credentials",
+    }))
+
+
 ALL_TESTS = [
     test_aws_glue_catalog,
     test_unity_catalog,
     test_google_lakehouse,
+    test_snowflake_horizon,
 ]
 
 
