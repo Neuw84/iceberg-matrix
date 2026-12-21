@@ -93,8 +93,18 @@
     },
     "aws-redshift-s3:copy-on-write:v3": {
       "level": "none",
-      "notes": "Redshift does not support Iceberg V3",
-      "caveats": []
+      "notes": "Redshift is merge-on-read only on v3 as on v2. Measured on Redshift Serverless 1.0.608197 and 1.0.635771 (S3 buckets mode): the write.delete.mode property that selects copy-on-write is rejected (\"write.delete.mode\" cannot be used in the PROPERTIES clause of \"iceberg\" table). This cell is none because copy-on-write cannot be selected, not because v3 is unavailable: Redshift does support v3 tables.",
+      "caveats": [],
+      "links": [
+        {
+          "label": "Redshift Iceberg writes",
+          "url": "https://docs.aws.amazon.com/redshift/latest/dg/iceberg-writes.html"
+        },
+        {
+          "label": "Iceberg v3 features in Amazon Redshift",
+          "url": "https://docs.aws.amazon.com/redshift/latest/dg/iceberg-v3-features.html"
+        }
+      ]
     },
     "aws-redshift-s3:schema-evolution:v2": {
       "level": "full",
@@ -220,8 +230,16 @@
     },
     "aws-redshift-s3:multi-arg-transforms:v3": {
       "level": "none",
-      "notes": "Redshift does not support Iceberg V3",
-      "caveats": []
+      "notes": "Measured on Redshift Serverless 1.0.608197 and 1.0.635771 (S3 buckets mode): bucket(16, a, b) is rejected with: Invalid number of arguments for \"iceberg\" table transform function \"bucket\", Hint: Expected number of arguments: \"2\" but provided \"3\". So Redshift's bucket transform takes a single column, on a v3 table as on a v2 one. Redshift does support v3 tables; this is not a v3 limitation.",
+      "caveats": [
+        "Only the bucket transform was measured; the other multi-argument transforms were not tried"
+      ],
+      "links": [
+        {
+          "label": "Iceberg v3 features in Amazon Redshift",
+          "url": "https://docs.aws.amazon.com/redshift/latest/dg/iceberg-v3-features.html"
+        }
+      ]
     },
     "aws-redshift-s3:time-travel:v2": {
       "level": "partial",
@@ -254,16 +272,40 @@
       ]
     },
     "aws-redshift-s3:table-maintenance:v2": {
-      "level": "partial",
-      "notes": "Redshift supports VACUUM for Iceberg tables including compaction and snapshot expiry",
+      "level": "none",
+      "notes": "Measured on Redshift Serverless 1.0.608197 and 1.0.635771 (S3 buckets mode): VACUUM and VACUUM DELETE ONLY are rejected on an Iceberg table (\"Operation is not supported on this table\"). Only those two statements were measured, and the Redshift documentation for Iceberg SQL commands and ALTER TABLE lists no compaction, snapshot-expiry, orphan-file or manifest-rewrite statement. Separately, the Redshift write best practices suggest the compaction features of the AWS Glue Data Catalog or Amazon S3 Tables for small, frequent writes or streaming workloads, and the Glue orphan file deletion table optimizer for unreferenced files.",
       "caveats": [
-        "Limited to VACUUM operations"
+        "VACUUM and VACUUM DELETE ONLY are rejected on Iceberg tables",
+        "Only VACUUM was measured; OPTIMIZE, ANALYZE and CALL system.rewrite_data_files were not tried on an S3-buckets Iceberg table"
+      ],
+      "links": [
+        {
+          "label": "Best practices for writing to Apache Iceberg tables in Amazon Redshift",
+          "url": "https://docs.aws.amazon.com/redshift/latest/dg/iceberg-writes-best-practices.html"
+        },
+        {
+          "label": "SQL commands for Apache Iceberg tables in Amazon Redshift",
+          "url": "https://docs.aws.amazon.com/redshift/latest/dg/iceberg-writes-sql-syntax.html"
+        },
+        {
+          "label": "Altering Apache Iceberg table definitions in Amazon Redshift",
+          "url": "https://docs.aws.amazon.com/redshift/latest/dg/iceberg-alter-table.html"
+        }
       ]
     },
     "aws-redshift-s3:table-maintenance:v3": {
       "level": "none",
-      "notes": "Redshift does not support Iceberg V3",
-      "caveats": []
+      "notes": "Measured on Redshift Serverless 1.0.608197 and 1.0.635771 (S3 buckets mode): VACUUM and VACUUM DELETE ONLY are rejected on v3 tables as on v2 (\"Operation is not supported on this table\"). Only those two statements were measured. The measured result is the same as on v2 and is not a v3 limitation: Redshift does support v3 tables.",
+      "caveats": [
+        "VACUUM and VACUUM DELETE ONLY are rejected on Iceberg tables",
+        "Only VACUUM was measured; OPTIMIZE, ANALYZE and CALL system.rewrite_data_files were not tried on an S3-buckets Iceberg table"
+      ],
+      "links": [
+        {
+          "label": "Iceberg v3 features in Amazon Redshift",
+          "url": "https://docs.aws.amazon.com/redshift/latest/dg/iceberg-v3-features.html"
+        }
+      ]
     },
     "aws-redshift-s3:branching-tagging:v2": {
       "level": "none",
@@ -408,8 +450,18 @@
     },
     "aws-redshift-s3:rest-catalog:v3": {
       "level": "none",
-      "notes": "Redshift does not support Iceberg V3",
-      "caveats": []
+      "notes": "Redshift has no Iceberg REST catalog client and reaches Iceberg only through the AWS Glue Data Catalog, the same as on v2. This is independent of format version: Redshift does support v3 tables through Glue.",
+      "caveats": [],
+      "links": [
+        {
+          "label": "Iceberg v3 features in Amazon Redshift",
+          "url": "https://docs.aws.amazon.com/redshift/latest/dg/iceberg-v3-features.html"
+        },
+        {
+          "label": "Redshift Iceberg writes",
+          "url": "https://docs.aws.amazon.com/redshift/latest/dg/iceberg-writes.html"
+        }
+      ]
     },
     "aws-redshift-s3:unity-catalog:v2": {
       "level": "partial",
@@ -587,8 +639,14 @@
     },
     "aws-redshift-s3:bloom-filters:v3": {
       "level": "none",
-      "notes": "Redshift does not support Iceberg V3",
-      "caveats": []
+      "notes": "Measured on Redshift Serverless 1.0.608197 and 1.0.635771 (S3 buckets mode): the write.parquet.bloom-filter-enabled.column.id property is rejected (\"write.parquet.bloom-filter-enabled.column.id\" cannot be used in the PROPERTIES clause of \"iceberg\" table), on a v2 table as well as a v3 one. Not a v3 limitation: Redshift does support v3 tables.",
+      "caveats": [],
+      "links": [
+        {
+          "label": "Iceberg v3 features in Amazon Redshift",
+          "url": "https://docs.aws.amazon.com/redshift/latest/dg/iceberg-v3-features.html"
+        }
+      ]
     },
     "aws-redshift-s3:type-promotion:v2": {
       "level": "full",
@@ -705,8 +763,14 @@
     },
     "aws-redshift-s3:unknown-type:v3": {
       "level": "none",
-      "notes": "Redshift is an Iceberg v2 engine: creating a format-version 3 table is refused, so no V3 type can exist here.",
-      "caveats": []
+      "notes": "Redshift does support v3 tables, but not the Iceberg unknown type in them: the Amazon Redshift Iceberg v3 limitations list unknown among the data types that cannot be used in v3 tables. Based on the documentation; the unknown type itself was not measured.",
+      "caveats": [],
+      "links": [
+        {
+          "label": "Iceberg v3 features in Amazon Redshift (Limitations)",
+          "url": "https://docs.aws.amazon.com/redshift/latest/dg/iceberg-v3-features.html#iceberg-v3-limitations"
+        }
+      ]
     },
     "aws-redshift-s3:google-lakehouse:v2": {
       "level": "unknown",
