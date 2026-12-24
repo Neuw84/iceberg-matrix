@@ -32,7 +32,8 @@ Two things about Redshift shape this suite, both measured rather than assumed:
     version explicitly through _create() and, where it can, verifies the version
     actually took -- Redshift silently creates a v2 table when the property is
     omitted, so a v3 test that trusted the CREATE alone would measure v2
-    behaviour and report it as a v3 result.
+    behaviour and report it as a v3 result. S3 Tables downgrades a v3 CREATE
+    but honours an in-place upgrade; see _v3_honoured().
 
 Features Redshift cannot create at all are handled the way the Flink suite
 handles them: an EMR-created fixture table is read (and written) instead, which
@@ -161,7 +162,10 @@ def _run_sql(statements, timeout: int = None) -> tuple:
     """
     timeout = timeout or STATEMENT_TIMEOUT
     chunks = []
-    for sql in statements:
+    # _create() returns a list when a v3 table takes more than one statement.
+    flat = [s for item in statements
+            for s in (item if isinstance(item, list) else [item])]
+    for sql in flat:
         sql = sql.strip().rstrip(";")
         if not sql:
             continue
@@ -250,7 +254,7 @@ def _table(name: str) -> str:
 
 
 def _create(tbl: str, columns: str, version: str, props: dict = None,
-            partitioned_by: str = "") -> str:
+            partitioned_by: str = "") -> "str | list":
     """CREATE TABLE ... USING ICEBERG at an explicit Iceberg format-version.
 
     Every DDL site routes through here so the format version is never left to
@@ -259,9 +263,22 @@ def _create(tbl: str, columns: str, version: str, props: dict = None,
     behaviour and report it as a v3 result -- the most dangerous kind of wrong
     answer this suite can produce.
 
+    On the upgrade route (see _v3_honoured()) a v3 table is a list of
+    statements: CREATE at v2, upgrade, then one ALTER per other property.
+
     Clause order follows the documented grammar: column list, USING ICEBERG,
     LOCATION, PARTITIONED BY, TABLE PROPERTIES.
     """
+    if version == "v3" and _V3_VIA_ALTER:
+        steps = [
+            _create(tbl, columns, "v2", partitioned_by=partitioned_by),
+            f"ALTER TABLE {_table(tbl)} SET TABLE PROPERTIES ('format-version'='3')",
+        ]
+        # ALTER TABLE takes exactly one Iceberg property per statement
+        # ("Expected exactly one table property on Alter Iceberg table").
+        steps += [f"ALTER TABLE {_table(tbl)} SET TABLE PROPERTIES ('{k}'='{v}')"
+                  for k, v in (props or {}).items()]
+        return steps
     merged = {"format-version": _fmt(version)}
     if props:
         merged.update(props)
@@ -342,6 +359,8 @@ class TestResult:
 
 
 _V3_CREATION = None
+# True when v3 is reachable only by upgrading a v2 table; read by _create().
+_V3_VIA_ALTER = False
 
 
 def _v3_honoured() -> tuple:
@@ -363,12 +382,20 @@ def _v3_honoured() -> tuple:
     support: measured on S3 Tables, write-insert, MERGE, schema evolution and
     partition evolution all passed at "v3" while column defaults came back
     unwritten and both lineage pseudo-columns came back NULL -- the signature of
-    a v2 table. So SHOW TABLE is consulted, and a downgrade disqualifies the
-    whole v3 dimension for the mode instead of producing 30-odd false positives.
+    a v2 table. So SHOW TABLE is consulted.
+
+    A downgrade does not settle the question on its own. The same mode honours
+    the documented in-place upgrade, ALTER TABLE ... SET TABLE PROPERTIES
+    ('format-version'='3') on a v2 table, so that route is tried next. If SHOW
+    TABLE then reports v3, the dimension is honoured and _create() builds every
+    v3 table that way; the cells whose feature lives in the CREATE statement
+    itself (table creation, column defaults declared at CREATE) say so. Only
+    when neither route stores v3 is the whole dimension disqualified, instead of
+    producing 30-odd false positives.
 
     Returns (v3_is_honoured, evidence).
     """
-    global _V3_CREATION
+    global _V3_CREATION, _V3_VIA_ALTER
     if _V3_CREATION is None:
         tbl = _unique("v3probe")
         ok, out = _run_sql([
@@ -382,12 +409,36 @@ def _v3_honoured() -> tuple:
             _run_sql([f"DROP TABLE {_table(tbl)}"])
             stored = re.search(r"'format-version'='(\d)'", out)
             if stored and stored.group(1) != "3":
-                _V3_CREATION = (
-                    False,
+                downgrade = (
                     "format-version 3 was requested and accepted, but the stored "
                     f"table is format-version {stored.group(1)}: the request is "
-                    "silently downgraded",
+                    "silently downgraded"
                 )
+                up = _unique("v3upgrade")
+                _V3_VIA_ALTER = True  # so _create() builds the upgrade route
+                up_ok, up_out = _run_sql([
+                    _create(up, "id BIGINT", "v3"),
+                    f"SHOW TABLE {_table(up)}",
+                ], timeout=FIXTURE_WRITE_TIMEOUT)
+                _run_sql([f"DROP TABLE {_table(up)}"])
+                upgraded = re.search(r"'format-version'='(\d)'", up_out) if up_ok else None
+                if upgraded and upgraded.group(1) == "3":
+                    _V3_CREATION = (
+                        True,
+                        f"{downgrade}; upgrading a v2 table with ALTER TABLE ... SET "
+                        "TABLE PROPERTIES ('format-version'='3') does store "
+                        "format-version 3, so v3 tables are built that way",
+                    )
+                else:
+                    _V3_VIA_ALTER = False
+                    why = (_error_reason(up_out, 110) if not up_ok else
+                           "SHOW TABLE reports format-version "
+                           f"{upgraded.group(1) if upgraded else '?'}")
+                    _V3_CREATION = (
+                        False,
+                        f"{downgrade}, and upgrading a v2 table with ALTER does "
+                        f"not reach v3 either ({why})",
+                    )
             elif stored:
                 _V3_CREATION = (True, "a format-version 3 table was created and stored as v3")
             else:
@@ -648,6 +699,16 @@ def _non_glue_catalog(feature_id: str, feature_name: str, version: str,
 
 def test_table_creation(version: str) -> TestResult:
     r = TestResult("table-creation", "Table Creation", version)
+    if version == "v3" and _V3_VIA_ALTER:
+        # _v3_honoured() already measured both halves of this cell on fresh
+        # tables: CREATE stores v2, and an upgrade reaches v3. A v3 table is
+        # reachable, but not by creating one.
+        r.result = "partial"
+        r.details = (
+            "A v3 table cannot be created directly but is reachable by upgrading "
+            f"a v2 table: {_v3_honoured()[1]}"
+        )
+        return r
     tbl = _unique("create")
     ok, out = _run_sql([
         _create(tbl, "id BIGINT, name VARCHAR, amount DECIMAL(9,2)", version),
@@ -1376,15 +1437,38 @@ def test_column_default_values(version: str) -> TestResult:
         _run_sql([f"DROP TABLE {_table(tbl)}"])
         return r
 
-    ok, out = _run_sql([
-        _create(tbl, "id BIGINT, status VARCHAR DEFAULT 'pending'", version),
+    first, second = "DEFAULT at CREATE", "ADD COLUMN ... DEFAULT"
+    create_refused = ""
+    setup = [_create(tbl, "id BIGINT, status VARCHAR DEFAULT 'pending'", version)]
+    if _V3_VIA_ALTER:
+        # CREATE is at v2 on this route, so ask it alone for the DEFAULT. If it
+        # accepts, upgrade that same table, so that the default declared at CREATE
+        # is what gets measured. If not, add the column to an upgraded table.
+        c_ok, c_out = _run_sql([
+            _create(tbl, "id BIGINT, status VARCHAR DEFAULT 'pending'", "v2")
+        ])
+        setup = [f"ALTER TABLE {_table(tbl)} SET TABLE PROPERTIES ('format-version'='3')"]
+        if not c_ok:
+            create_refused = _error_reason(c_out, 110)
+            _run_sql([f"DROP TABLE {_table(tbl)}"])
+            first = "ADD COLUMN ... DEFAULT on the upgraded v3 table"
+            second = "a second ADD COLUMN ... DEFAULT"
+            setup = [
+                _create(tbl, "id BIGINT", version),
+                f"ALTER TABLE {_table(tbl)} ADD COLUMN status VARCHAR DEFAULT 'pending'",
+            ]
+    ok, out = _run_sql(setup + [
         # A DML statement that omits a defaulted column must write the default.
         f"INSERT INTO {_table(tbl)} (id) VALUES (1)",
         f"SELECT id, status FROM {_table(tbl)}",
     ])
     if not ok:
         r.result = "fail"
-        r.details = f"CREATE with a column DEFAULT was rejected: {_error_reason(out)}"
+        r.details = (
+            (f"The v2 CREATE refused the DEFAULT ({create_refused}). "
+             if create_refused else "")
+            + f"{first} could not be verified: {_error_reason(out)}"
+        )
         _run_sql([f"DROP TABLE {_table(tbl)}"])
         return r
     if "pending" not in out:
@@ -1410,27 +1494,35 @@ def test_column_default_values(version: str) -> TestResult:
     if add_ok and "eu-west-1" in add_out and mutate_ok:
         r.result = "pass"
         r.details = (
-            "DEFAULT at CREATE is written when a DML statement omits the column; "
-            "ADD COLUMN ... DEFAULT backfills an existing row without rewriting "
+            f"{first} is written when a DML statement omits the column; "
+            f"{second} backfills an existing row without rewriting "
             "data, and SET/DROP DEFAULT are both accepted"
         )
     elif add_ok and "eu-west-1" in add_out:
         r.result = "partial"
         r.details = (
-            "DEFAULT at CREATE and ADD COLUMN ... DEFAULT both work, but the "
+            f"{first} and {second} both work, but the "
             f"default cannot be changed afterwards: {_error_reason(mutate_out, 130)}"
         )
     elif add_ok:
         r.result = "partial"
         r.details = (
-            "DEFAULT at CREATE is honoured, but ADD COLUMN ... DEFAULT did not "
+            f"{first} is honoured, but {second} did not "
             f"backfill the pre-existing row: {add_out[:120]!r}"
         )
     else:
         r.result = "partial"
         r.details = (
-            "DEFAULT at CREATE is honoured, but a defaulted column cannot be added "
+            f"{first} is honoured, but another defaulted column cannot be added "
             f"to an existing table: {_error_reason(add_out, 130)}"
+        )
+    if create_refused:
+        # Reachable, but not in the CREATE statement: the same way hidden
+        # partitioning is on this mode.
+        r.result = "partial"
+        r.details = (
+            "A DEFAULT cannot be declared at CREATE on this route: the CREATE is "
+            f"at v2, which refuses it ({create_refused}). {r.details}"
         )
     _run_sql([f"DROP TABLE {_table(tbl)}"])
     return r
@@ -1740,14 +1832,20 @@ def test_multi_arg_transforms(version: str) -> TestResult:
         return r
     r = TestResult("multi-arg-transforms", "Multi-Argument Transforms", version)
     tbl = _unique("marg")
-    ok, out = _run_sql([
-        _create(tbl, "a BIGINT, b BIGINT", version,
-                partitioned_by="bucket(4, a, b)")
-    ])
+    if _V3_VIA_ALTER:
+        # The v3 table only exists after the upgrade, and this mode silently
+        # discards a CREATE-time PARTITIONED BY anyway (test_hidden_partitioning),
+        # so the transform is asked of the upgraded table with ADD PARTITION FIELD.
+        steps = [_create(tbl, "a BIGINT, b BIGINT", version),
+                 f"ALTER TABLE {_table(tbl)} ADD PARTITION FIELD bucket(4, a, b)"]
+    else:
+        steps = [_create(tbl, "a BIGINT, b BIGINT", version,
+                         partitioned_by="bucket(4, a, b)")]
+    ok, out = _run_sql(steps)
+    _run_sql([f"DROP TABLE {_table(tbl)}"])
     if ok:
         r.result = "pass"
         r.details = "A transform over more than one source column was accepted"
-        _run_sql([f"DROP TABLE {_table(tbl)}"])
     else:
         r.result = "fail"
         r.details = (
@@ -1790,8 +1888,9 @@ def test_bloom_filters(version: str) -> TestResult:
         _create(tbl, "id BIGINT", version,
                 props={"write.parquet.bloom-filter-enabled.column.id": "true"})
     ])
+    # On the upgrade route the table exists even when the property is refused.
+    _run_sql([f"DROP TABLE {_table(tbl)}"])
     if ok:
-        _run_sql([f"DROP TABLE {_table(tbl)}"])
         r.result = "skip"
         r.details = (
             "The bloom-filter table property was accepted, but Redshift exposes no "
@@ -1855,7 +1954,7 @@ def test_snowflake_horizon_catalog(version: str) -> TestResult:
 # ---------------------------------------------------------------------------
 
 def _v3_type(feature_id: str, feature_name: str, version: str,
-             column_sql: str, fixture: str = "") -> TestResult:
+             column: str, fixture: str = "") -> TestResult:
     """A V3 type: declare it on a real V3 table, then fall back to reading one.
 
     Until Redshift could create v3 tables this had to probe a *v2* table and
@@ -1868,6 +1967,9 @@ def _v3_type(feature_id: str, feature_name: str, version: str,
     tables, so most of these are expected to be refused. The value is measuring
     that rather than trusting the list, and separating "cannot declare" from
     "cannot read" -- which are different matrix answers.
+
+    On the upgrade route the column is added to the upgraded table, since a
+    CREATE there builds a v2 table and would only ask the question of v2.
     """
     if version == "v2":
         r = TestResult(feature_id, feature_name, version)
@@ -1877,9 +1979,14 @@ def _v3_type(feature_id: str, feature_name: str, version: str,
 
     r = TestResult(feature_id, feature_name, version)
     tbl = _unique("t")
-    ok, out = _run_sql([_create(tbl, column_sql, version)])
+    if _V3_VIA_ALTER:
+        steps = [_create(tbl, "id BIGINT", version),
+                 f"ALTER TABLE {_table(tbl)} ADD COLUMN {column}"]
+    else:
+        steps = [_create(tbl, f"id BIGINT, {column}", version)]
+    ok, out = _run_sql(steps)
+    _run_sql([f"DROP TABLE {_table(tbl)}"])
     if ok:
-        _run_sql([f"DROP TABLE {_table(tbl)}"])
         r.result = "pass"
         r.details = (
             f"The {feature_name} column type is accepted on a format-version 3 table"
@@ -1921,7 +2028,7 @@ def _v3_type(feature_id: str, feature_name: str, version: str,
 
 def test_variant_type(version: str) -> TestResult:
     return _v3_type("variant-type", "Variant Type", version,
-                    "id BIGINT, v VARIANT", FX_V3_VARIANT)
+                    "v VARIANT", FX_V3_VARIANT)
 
 
 def test_shredded_variant(version: str) -> TestResult:
@@ -1952,12 +2059,12 @@ def test_shredded_variant(version: str) -> TestResult:
 
 def test_geometry_type(version: str) -> TestResult:
     return _v3_type("geometry-type", "Geometry / Geo Types", version,
-                    "id BIGINT, g GEOMETRY", FX_V3_GEOMETRY)
+                    "g GEOMETRY", FX_V3_GEOMETRY)
 
 
 def test_nanosecond_timestamps(version: str) -> TestResult:
     return _v3_type("nanosecond-timestamps", "Nanosecond Timestamps", version,
-                    "id BIGINT, ts TIMESTAMP_NS", FX_V3_TS_NS)
+                    "ts TIMESTAMP_NS", FX_V3_TS_NS)
 
 
 def test_unknown_type(version: str) -> TestResult:
@@ -1965,7 +2072,7 @@ def test_unknown_type(version: str) -> TestResult:
     # column, which tests/aws/redshift_fixtures.py does not produce yet, so the
     # read half is deliberately left unmeasured rather than guessed.
     return _v3_type("unknown-type", "Unknown Type", version,
-                    "id BIGINT, u UNKNOWN")
+                    "u UNKNOWN")
 
 
 def test_lineage(version: str) -> TestResult:
