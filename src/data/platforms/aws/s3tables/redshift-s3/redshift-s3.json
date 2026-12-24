@@ -18,9 +18,11 @@
       ]
     },
     "aws-redshift-s3:position-deletes:v3": {
-      "level": "none",
-      "notes": "Measured on Redshift Serverless 1.0.416217 (S3 Tables mode): Format-version 3 is not reachable through Redshift on S3 Tables: a CREATE TABLE requesting 'format-version'='3' is accepted without error and the stored table is format-version 2 (confirmed with SHOW TABLE), the same way PARTITIONED BY is accepted at CREATE and silently discarded. Redshift itself supports v3 -- see the S3 buckets mode.",
-      "caveats": [],
+      "level": "full",
+      "notes": "Measured on Redshift Serverless 1.0.635771 (S3 Tables mode, through a Glue resource link): A DELETE on a v3 table removes the row positionally and leaves the data files in place, confirmed from the Iceberg snapshot summary (delete-files=1, position-deletes=1, equality-deletes=0); a separate table built the same way stored such a delete as a deletion vector, read from its manifest (see the deletion vectors cell). Position deletes written while the table was v2 still apply after the in-place upgrade to v3.",
+      "caveats": [
+        "Measured on a table upgraded with ALTER TABLE ... SET TABLE PROPERTIES ('format-version'='3'); CREATE with format-version 3 still stores format-version 2"
+      ],
       "links": [
         {
           "label": "Iceberg v3 features in Amazon Redshift",
@@ -41,9 +43,15 @@
     },
     "aws-redshift-s3:equality-deletes:v3": {
       "level": "none",
-      "notes": "Measured on Redshift Serverless 1.0.416217 (S3 Tables mode): Format-version 3 is not reachable through Redshift on S3 Tables: a CREATE TABLE requesting 'format-version'='3' is accepted without error and the stored table is format-version 2 (confirmed with SHOW TABLE), the same way PARTITIONED BY is accepted at CREATE and silently discarded. Redshift itself supports v3 -- see the S3 buckets mode.",
-      "caveats": [],
+      "notes": "Measured on Redshift Serverless 1.0.635771 (S3 Tables mode, through a Glue resource link): Not supported as a write operation: Redshift's own writer produces position deletes, not equality deletes -- a measured DELETE on a v3 table reported total-equality-deletes=0 alongside total-position-deletes=1. Reading equality deletes another engine wrote is not verified by this suite.",
+      "caveats": [
+        "Measured on a table upgraded with ALTER TABLE ... SET TABLE PROPERTIES ('format-version'='3'); CREATE with format-version 3 still stores format-version 2"
+      ],
       "links": [
+        {
+          "label": "Using Apache Iceberg tables with Amazon Redshift",
+          "url": "https://docs.aws.amazon.com/redshift/latest/dg/querying-iceberg.html"
+        },
         {
           "label": "Iceberg v3 features in Amazon Redshift",
           "url": "https://docs.aws.amazon.com/redshift/latest/dg/iceberg-v3-features.html"
@@ -56,9 +64,11 @@
       "caveats": []
     },
     "aws-redshift-s3:merge-on-read:v3": {
-      "level": "none",
-      "notes": "Measured on Redshift Serverless 1.0.416217 (S3 Tables mode): Format-version 3 is not reachable through Redshift on S3 Tables: a CREATE TABLE requesting 'format-version'='3' is accepted without error and the stored table is format-version 2 (confirmed with SHOW TABLE), the same way PARTITIONED BY is accepted at CREATE and silently discarded. Redshift itself supports v3 -- see the S3 buckets mode.",
-      "caveats": [],
+      "level": "full",
+      "notes": "Measured on Redshift Serverless 1.0.635771 (S3 Tables mode, through a Glue resource link): An UPDATE on a v3 table commits delete files rather than rewriting the table, which is merge-on-read; the Iceberg snapshot summary confirms it (delete-files=1, position-deletes=1).",
+      "caveats": [
+        "Measured on a table upgraded with ALTER TABLE ... SET TABLE PROPERTIES ('format-version'='3'); CREATE with format-version 3 still stores format-version 2"
+      ],
       "links": [
         {
           "label": "Iceberg v3 features in Amazon Redshift",
@@ -82,9 +92,16 @@
     },
     "aws-redshift-s3:copy-on-write:v3": {
       "level": "none",
-      "notes": "Measured on Redshift Serverless 1.0.416217 (S3 Tables mode): Format-version 3 is not reachable through Redshift on S3 Tables: a CREATE TABLE requesting 'format-version'='3' is accepted without error and the stored table is format-version 2 (confirmed with SHOW TABLE), the same way PARTITIONED BY is accepted at CREATE and silently discarded. Redshift itself supports v3 -- see the S3 buckets mode.",
-      "caveats": [],
+      "notes": "Measured on Redshift Serverless 1.0.635771 (S3 Tables mode, through a Glue resource link): Copy-on-write cannot be selected for deletes or updates on a v3 table, as on v2: the write.delete.mode and write.update.mode properties are both rejected on ALTER TABLE (write.merge.mode was not tried).",
+      "caveats": [
+        "Measured on a table upgraded with ALTER TABLE ... SET TABLE PROPERTIES ('format-version'='3'); CREATE with format-version 3 still stores format-version 2",
+        "ALTER TABLE ... SET TABLE PROPERTIES ('write.delete.mode'='copy-on-write') fails with: \"write.delete.mode\" cannot be used in the PROPERTIES clause of \"iceberg\" table; write.update.mode fails the same way"
+      ],
       "links": [
+        {
+          "label": "Redshift Iceberg writes",
+          "url": "https://docs.aws.amazon.com/redshift/latest/dg/iceberg-writes.html"
+        },
         {
           "label": "Iceberg v3 features in Amazon Redshift",
           "url": "https://docs.aws.amazon.com/redshift/latest/dg/iceberg-v3-features.html"
@@ -103,10 +120,16 @@
       ]
     },
     "aws-redshift-s3:schema-evolution:v3": {
-      "level": "none",
-      "notes": "Measured on Redshift Serverless 1.0.416217 (S3 Tables mode): Format-version 3 is not reachable through Redshift on S3 Tables: a CREATE TABLE requesting 'format-version'='3' is accepted without error and the stored table is format-version 2 (confirmed with SHOW TABLE), the same way PARTITIONED BY is accepted at CREATE and silently discarded. Redshift itself supports v3 -- see the S3 buckets mode.",
-      "caveats": [],
+      "level": "full",
+      "notes": "Measured on Redshift Serverless 1.0.635771 (S3 Tables mode, through a Glue resource link): ADD, RENAME and DROP COLUMN are all accepted on a v3 table, with existing rows still readable afterwards.",
+      "caveats": [
+        "Measured on a table upgraded with ALTER TABLE ... SET TABLE PROPERTIES ('format-version'='3'); CREATE with format-version 3 still stores format-version 2"
+      ],
       "links": [
+        {
+          "label": "Redshift adds ALTER TABLE for Iceberg tables (May 2026)",
+          "url": "https://aws.amazon.com/about-aws/whats-new/2026/05/amazon-redshift-alter-table-iceberg/"
+        },
         {
           "label": "Iceberg v3 features in Amazon Redshift",
           "url": "https://docs.aws.amazon.com/redshift/latest/dg/iceberg-v3-features.html"
@@ -125,10 +148,16 @@
       ]
     },
     "aws-redshift-s3:type-promotion:v3": {
-      "level": "none",
-      "notes": "Measured on Redshift Serverless 1.0.416217 (S3 Tables mode): Format-version 3 is not reachable through Redshift on S3 Tables: a CREATE TABLE requesting 'format-version'='3' is accepted without error and the stored table is format-version 2 (confirmed with SHOW TABLE), the same way PARTITIONED BY is accepted at CREATE and silently discarded. Redshift itself supports v3 -- see the S3 buckets mode.",
-      "caveats": [],
+      "level": "partial",
+      "notes": "Measured on Redshift Serverless 1.0.635771 (S3 Tables mode, through a Glue resource link): Per individual promotion on a v3 table: the three carry-over promotions (int->bigint, float->double, decimal precision widen) are accepted, with a widened-only value stored and the pre-promotion row still readable, but date->timestamp is rejected (\"Only type widening is supported for Iceberg tables.\") and date->timestamp_ns cannot be expressed because Redshift has no TIMESTAMP_NS type for Iceberg tables.",
+      "caveats": [
+        "Measured on a table upgraded with ALTER TABLE ... SET TABLE PROPERTIES ('format-version'='3'); CREATE with format-version 3 still stores format-version 2"
+      ],
       "links": [
+        {
+          "label": "Redshift adds ALTER TABLE for Iceberg tables (May 2026)",
+          "url": "https://aws.amazon.com/about-aws/whats-new/2026/05/amazon-redshift-alter-table-iceberg/"
+        },
         {
           "label": "Iceberg v3 features in Amazon Redshift",
           "url": "https://docs.aws.amazon.com/redshift/latest/dg/iceberg-v3-features.html"
@@ -141,9 +170,13 @@
       "caveats": []
     },
     "aws-redshift-s3:column-default-values:v3": {
-      "level": "none",
-      "notes": "Measured on Redshift Serverless 1.0.416217 (S3 Tables mode): Format-version 3 is not reachable through Redshift on S3 Tables: a CREATE TABLE requesting 'format-version'='3' is accepted without error and the stored table is format-version 2 (confirmed with SHOW TABLE), the same way PARTITIONED BY is accepted at CREATE and silently discarded. Redshift itself supports v3 -- see the S3 buckets mode.",
-      "caveats": [],
+      "level": "partial",
+      "notes": "Measured on Redshift Serverless 1.0.635771 (S3 Tables mode, through a Glue resource link): Defaults work on a v3 table but cannot be declared when the table is created. A CREATE TABLE asking for format-version 3 with a DEFAULT is accepted without error, but the table is stored at v2 and the default is silently discarded: SHOW TABLE shows no DEFAULT, and a row inserted without the column does not get the default. At format-version 2 the DEFAULT is refused. On a table upgraded to v3, ALTER TABLE ADD COLUMN ... DEFAULT is written when a DML statement omits the column and backfills an existing row, and SET DEFAULT / DROP DEFAULT are both accepted.",
+      "caveats": [
+        "Measured on a table upgraded with ALTER TABLE ... SET TABLE PROPERTIES ('format-version'='3'); CREATE with format-version 3 still stores format-version 2",
+        "Refused at format-version 2 with: Columns constraints and attributes are not supported for an \"iceberg\" table.",
+        "In the S3 buckets mode a DEFAULT declared at CREATE on a v3 table works"
+      ],
       "links": [
         {
           "label": "Iceberg v3 features in Amazon Redshift",
@@ -157,10 +190,18 @@
       "caveats": []
     },
     "aws-redshift-s3:table-creation:v3": {
-      "level": "none",
-      "notes": "Measured on Redshift Serverless 1.0.416217 (S3 Tables mode): Format-version 3 is not reachable through Redshift on S3 Tables: a CREATE TABLE requesting 'format-version'='3' is accepted without error and the stored table is format-version 2 (confirmed with SHOW TABLE), the same way PARTITIONED BY is accepted at CREATE and silently discarded. Redshift itself supports v3 -- see the S3 buckets mode.",
-      "caveats": [],
+      "level": "partial",
+      "notes": "Measured on Redshift Serverless 1.0.635771 (S3 Tables mode, through a Glue resource link): A v3 table cannot be created in one statement. CREATE TABLE ... TABLE PROPERTIES ('format-version'='3') is accepted without error, but SHOW TABLE reports the stored table as format-version 2; ALTER TABLE ... SET TABLE PROPERTIES ('format-version'='3') on that table then stores format-version 3, so v3 is reachable in two statements.",
+      "caveats": [
+        "Measured on a table upgraded with ALTER TABLE ... SET TABLE PROPERTIES ('format-version'='3'); CREATE with format-version 3 still stores format-version 2",
+        "The CREATE-time request is downgraded silently, the same way PARTITIONED BY is discarded at CREATE on S3 Tables",
+        "The same CREATE stores format-version 3 in the S3 buckets mode, so this is specific to S3 Tables"
+      ],
       "links": [
+        {
+          "label": "Querying S3 Tables from Redshift",
+          "url": "https://docs.aws.amazon.com/redshift/latest/dg/querying-s3Tables.html"
+        },
         {
           "label": "Iceberg v3 features in Amazon Redshift",
           "url": "https://docs.aws.amazon.com/redshift/latest/dg/iceberg-v3-features.html"
@@ -183,10 +224,16 @@
       ]
     },
     "aws-redshift-s3:hidden-partitioning:v3": {
-      "level": "none",
-      "notes": "Measured on Redshift Serverless 1.0.416217 (S3 Tables mode): Format-version 3 is not reachable through Redshift on S3 Tables: a CREATE TABLE requesting 'format-version'='3' is accepted without error and the stored table is format-version 2 (confirmed with SHOW TABLE), the same way PARTITIONED BY is accepted at CREATE and silently discarded. Redshift itself supports v3 -- see the S3 buckets mode.",
-      "caveats": [],
+      "level": "partial",
+      "notes": "Measured on Redshift Serverless 1.0.635771 (S3 Tables mode, through a Glue resource link): Transform partitioning is reachable on a v3 table, but not in one statement: PARTITIONED BY on the CREATE TABLE (which is at format-version 2 on this route) is accepted and silently discarded (SHOW TABLE reports no spec), and ALTER TABLE ADD PARTITION FIELD afterwards applies day() and bucket().",
+      "caveats": [
+        "Measured on a table upgraded with ALTER TABLE ... SET TABLE PROPERTIES ('format-version'='3'); CREATE with format-version 3 still stores format-version 2"
+      ],
       "links": [
+        {
+          "label": "Querying S3 Tables from Redshift",
+          "url": "https://docs.aws.amazon.com/redshift/latest/dg/querying-s3Tables.html"
+        },
         {
           "label": "Iceberg v3 features in Amazon Redshift",
           "url": "https://docs.aws.amazon.com/redshift/latest/dg/iceberg-v3-features.html"
@@ -207,10 +254,17 @@
       ]
     },
     "aws-redshift-s3:partition-evolution:v3": {
-      "level": "none",
-      "notes": "Measured on Redshift Serverless 1.0.416217 (S3 Tables mode): Format-version 3 is not reachable through Redshift on S3 Tables: a CREATE TABLE requesting 'format-version'='3' is accepted without error and the stored table is format-version 2 (confirmed with SHOW TABLE), the same way PARTITIONED BY is accepted at CREATE and silently discarded. Redshift itself supports v3 -- see the S3 buckets mode.",
-      "caveats": [],
+      "level": "full",
+      "notes": "Measured on Redshift Serverless 1.0.635771 (S3 Tables mode, through a Glue resource link): ALTER TABLE ADD, REPLACE and DROP PARTITION FIELD are all accepted on a v3 table, and rows written under the old and new specs read back together.",
+      "caveats": [
+        "Measured on a table upgraded with ALTER TABLE ... SET TABLE PROPERTIES ('format-version'='3'); CREATE with format-version 3 still stores format-version 2",
+        "PARTITIONED BY at CREATE is silently discarded on S3 Tables, so the initial spec has to be established with ALTER TABLE ADD PARTITION FIELD; see the hidden partitioning cell"
+      ],
       "links": [
+        {
+          "label": "Redshift adds ALTER TABLE for Iceberg tables (May 2026)",
+          "url": "https://aws.amazon.com/about-aws/whats-new/2026/05/amazon-redshift-alter-table-iceberg/"
+        },
         {
           "label": "Iceberg v3 features in Amazon Redshift",
           "url": "https://docs.aws.amazon.com/redshift/latest/dg/iceberg-v3-features.html"
@@ -224,8 +278,11 @@
     },
     "aws-redshift-s3:multi-arg-transforms:v3": {
       "level": "none",
-      "notes": "Measured on Redshift Serverless 1.0.416217 (S3 Tables mode): Format-version 3 is not reachable through Redshift on S3 Tables: a CREATE TABLE requesting 'format-version'='3' is accepted without error and the stored table is format-version 2 (confirmed with SHOW TABLE), the same way PARTITIONED BY is accepted at CREATE and silently discarded. Redshift itself supports v3 -- see the S3 buckets mode.",
-      "caveats": [],
+      "notes": "Measured on Redshift Serverless 1.0.635771 (S3 Tables mode, through a Glue resource link): The bucket transform takes a single source column on a v3 table: ALTER TABLE ADD PARTITION FIELD bucket(4, a, b) fails with 'Invalid number of arguments for \"iceberg\" table transform function \"bucket\"'.",
+      "caveats": [
+        "Measured on a table upgraded with ALTER TABLE ... SET TABLE PROPERTIES ('format-version'='3'); CREATE with format-version 3 still stores format-version 2",
+        "Only the bucket transform was measured; the other multi-argument transforms were not tried"
+      ],
       "links": [
         {
           "label": "Iceberg v3 features in Amazon Redshift",
@@ -271,16 +328,30 @@
       ]
     },
     "aws-redshift-s3:table-maintenance:v2": {
-      "level": "partial",
-      "notes": "S3 Tables provides automatic compaction; limited manual maintenance via Redshift",
+      "level": "none",
+      "notes": "Measured on Redshift Serverless 1.0.635771 (S3 Tables mode, through a Glue resource link): None of the four statements tried is accepted on a v2 table: VACUUM, OPTIMIZE TABLE, ANALYZE and CALL system.rewrite_data_files are all refused. Separately, the Redshift documentation for Iceberg SQL commands and ALTER TABLE lists no compaction, snapshot-expiry, orphan-file or manifest-rewrite statement.",
       "caveats": [
-        "S3 Tables handles compaction automatically"
+        "S3 Tables handles compaction automatically",
+        "VACUUM: \"Operation is not supported on this table.\"; ANALYZE: \"ANALYZE of external tables is not supported.\"; OPTIMIZE TABLE and CALL system.rewrite_data_files are syntax errors"
+      ],
+      "links": [
+        {
+          "label": "SQL commands for Apache Iceberg tables in Amazon Redshift",
+          "url": "https://docs.aws.amazon.com/redshift/latest/dg/iceberg-writes-sql-syntax.html"
+        },
+        {
+          "label": "Altering Apache Iceberg table definitions in Amazon Redshift",
+          "url": "https://docs.aws.amazon.com/redshift/latest/dg/iceberg-alter-table.html"
+        }
       ]
     },
     "aws-redshift-s3:table-maintenance:v3": {
       "level": "none",
-      "notes": "Measured on Redshift Serverless 1.0.416217 (S3 Tables mode): Format-version 3 is not reachable through Redshift on S3 Tables: a CREATE TABLE requesting 'format-version'='3' is accepted without error and the stored table is format-version 2 (confirmed with SHOW TABLE), the same way PARTITIONED BY is accepted at CREATE and silently discarded. Redshift itself supports v3 -- see the S3 buckets mode.",
-      "caveats": [],
+      "notes": "Measured on Redshift Serverless 1.0.635771 (S3 Tables mode, through a Glue resource link): None of the four statements tried is accepted on a v3 table, the same as on v2: VACUUM, OPTIMIZE TABLE, ANALYZE and CALL system.rewrite_data_files are all refused.",
+      "caveats": [
+        "Measured on a table upgraded with ALTER TABLE ... SET TABLE PROPERTIES ('format-version'='3'); CREATE with format-version 3 still stores format-version 2",
+        "VACUUM: \"Operation is not supported on this table.\"; ANALYZE: \"ANALYZE of external tables is not supported.\"; OPTIMIZE TABLE and CALL system.rewrite_data_files are syntax errors"
+      ],
       "links": [
         {
           "label": "Iceberg v3 features in Amazon Redshift",
@@ -295,8 +366,10 @@
     },
     "aws-redshift-s3:branching-tagging:v3": {
       "level": "none",
-      "notes": "Measured on Redshift Serverless 1.0.416217 (S3 Tables mode): Format-version 3 is not reachable through Redshift on S3 Tables: a CREATE TABLE requesting 'format-version'='3' is accepted without error and the stored table is format-version 2 (confirmed with SHOW TABLE), the same way PARTITIONED BY is accepted at CREATE and silently discarded. Redshift itself supports v3 -- see the S3 buckets mode.",
-      "caveats": [],
+      "notes": "Measured on Redshift Serverless 1.0.635771 (S3 Tables mode, through a Glue resource link): No branch or tag DDL is accepted on a v3 table: ALTER TABLE ... CREATE BRANCH, ALTER TABLE ... CREATE TAG and SELECT ... VERSION AS OF a branch name are all refused. Reading a branch another engine created does not work either: a format-version 2 table Spark created on S3 Tables with a branch and a tag reads fine on main, but none of four spellings of its branch resolves (the tag was not tried).",
+      "caveats": [
+        "Measured on a table upgraded with ALTER TABLE ... SET TABLE PROPERTIES ('format-version'='3'); CREATE with format-version 3 still stores format-version 2"
+      ],
       "links": [
         {
           "label": "Iceberg v3 features in Amazon Redshift",
@@ -310,14 +383,15 @@
       "caveats": []
     },
     "aws-redshift-s3:read-support:v3": {
-      "level": "partial",
-      "notes": "Measured on Redshift Serverless 1.0.416217 (S3 Tables mode): Format-version 3 is not reachable through Redshift on S3 Tables: a CREATE TABLE requesting 'format-version'='3' is accepted without error and the stored table is format-version 2 (confirmed with SHOW TABLE), the same way PARTITIONED BY is accepted at CREATE and silently discarded. Redshift itself supports v3 -- see the S3 buckets mode. Whether Redshift can read a v3 table another engine created on S3 Tables is unmeasured in this mode.",
+      "level": "full",
+      "notes": "Measured on Redshift Serverless 1.0.635771 (S3 Tables mode, through a Glue resource link): Redshift writes and reads its own format-version 3 tables on S3 Tables: rows written to a table upgraded to v3 read back correctly through the external schema. It also reads a format-version 3 table Spark created on S3 Tables (EMR Serverless, emr-spark-8.1.0): all three rows read back correctly through a Glue resource link.",
       "caveats": [
-        "Read-only support for externally created v3 tables is unverified here"
+        "Measured on a table upgraded with ALTER TABLE ... SET TABLE PROPERTIES ('format-version'='3'); CREATE with format-version 3 still stores format-version 2",
+        "The Spark-created table was read by a one-off query: the suite mounts that fixture but no test reads it"
       ],
       "links": [
         {
-          "label": "Querying Iceberg tables in Redshift",
+          "label": "Using Apache Iceberg tables with Amazon Redshift",
           "url": "https://docs.aws.amazon.com/redshift/latest/dg/querying-iceberg.html"
         },
         {
@@ -332,9 +406,11 @@
       "caveats": []
     },
     "aws-redshift-s3:write-insert:v3": {
-      "level": "none",
-      "notes": "Measured on Redshift Serverless 1.0.416217 (S3 Tables mode): Format-version 3 is not reachable through Redshift on S3 Tables: a CREATE TABLE requesting 'format-version'='3' is accepted without error and the stored table is format-version 2 (confirmed with SHOW TABLE), the same way PARTITIONED BY is accepted at CREATE and silently discarded. Redshift itself supports v3 -- see the S3 buckets mode.",
-      "caveats": [],
+      "level": "full",
+      "notes": "Measured on Redshift Serverless 1.0.635771 (S3 Tables mode, through a Glue resource link): INSERT ... VALUES and INSERT ... SELECT both commit data to a v3 table.",
+      "caveats": [
+        "Measured on a table upgraded with ALTER TABLE ... SET TABLE PROPERTIES ('format-version'='3'); CREATE with format-version 3 still stores format-version 2"
+      ],
       "links": [
         {
           "label": "Iceberg v3 features in Amazon Redshift",
@@ -348,9 +424,11 @@
       "caveats": []
     },
     "aws-redshift-s3:write-merge-update-delete:v3": {
-      "level": "none",
-      "notes": "Measured on Redshift Serverless 1.0.416217 (S3 Tables mode): Format-version 3 is not reachable through Redshift on S3 Tables: a CREATE TABLE requesting 'format-version'='3' is accepted without error and the stored table is format-version 2 (confirmed with SHOW TABLE), the same way PARTITIONED BY is accepted at CREATE and silently discarded. Redshift itself supports v3 -- see the S3 buckets mode.",
-      "caveats": [],
+      "level": "full",
+      "notes": "Measured on Redshift Serverless 1.0.635771 (S3 Tables mode, through a Glue resource link): UPDATE, DELETE and MERGE all apply to a v3 table and the resulting rows verify.",
+      "caveats": [
+        "Measured on a table upgraded with ALTER TABLE ... SET TABLE PROPERTIES ('format-version'='3'); CREATE with format-version 3 still stores format-version 2"
+      ],
       "links": [
         {
           "label": "Iceberg v3 features in Amazon Redshift",
@@ -364,10 +442,16 @@
       "caveats": []
     },
     "aws-redshift-s3:catalog-integration:v3": {
-      "level": "none",
-      "notes": "Measured on Redshift Serverless 1.0.416217 (S3 Tables mode): Format-version 3 is not reachable through Redshift on S3 Tables: a CREATE TABLE requesting 'format-version'='3' is accepted without error and the stored table is format-version 2 (confirmed with SHOW TABLE), the same way PARTITIONED BY is accepted at CREATE and silently discarded. Redshift itself supports v3 -- see the S3 buckets mode.",
-      "caveats": [],
+      "level": "full",
+      "notes": "Measured on Redshift Serverless 1.0.635771 (S3 Tables mode, through a Glue resource link): Full create/write/read/drop round-trip for a v3 table through the Glue resource link that fronts the table bucket.",
+      "caveats": [
+        "Measured on a table upgraded with ALTER TABLE ... SET TABLE PROPERTIES ('format-version'='3'); CREATE with format-version 3 still stores format-version 2"
+      ],
       "links": [
+        {
+          "label": "Querying S3 Tables from Redshift",
+          "url": "https://docs.aws.amazon.com/redshift/latest/dg/querying-s3Tables.html"
+        },
         {
           "label": "Iceberg v3 features in Amazon Redshift",
           "url": "https://docs.aws.amazon.com/redshift/latest/dg/iceberg-v3-features.html"
@@ -380,9 +464,12 @@
       "caveats": []
     },
     "aws-redshift-s3:statistics:v3": {
-      "level": "none",
-      "notes": "Measured on Redshift Serverless 1.0.416217 (S3 Tables mode): Format-version 3 is not reachable through Redshift on S3 Tables: a CREATE TABLE requesting 'format-version'='3' is accepted without error and the stored table is format-version 2 (confirmed with SHOW TABLE), the same way PARTITIONED BY is accepted at CREATE and silently discarded. Redshift itself supports v3 -- see the S3 buckets mode.",
-      "caveats": [],
+      "level": "full",
+      "notes": "Measured on Redshift Serverless 1.0.635771 (S3 Tables mode, through a Glue resource link): An INSERT and an EXPLAIN with a range predicate both succeed on a v3 table; on a separate table built the same way, every data file in the manifests carries value counts and lower and upper bounds for both columns.",
+      "caveats": [
+        "Measured on a table upgraded with ALTER TABLE ... SET TABLE PROPERTIES ('format-version'='3'); CREATE with format-version 3 still stores format-version 2",
+        "The manifest metrics were read, through the metadata location S3 Tables returns, from a separate table built the same way; the suite itself checks only that the INSERT and the EXPLAIN succeed"
+      ],
       "links": [
         {
           "label": "Iceberg v3 features in Amazon Redshift",
@@ -406,9 +493,16 @@
     },
     "aws-redshift-s3:bloom-filters:v3": {
       "level": "none",
-      "notes": "Measured on Redshift Serverless 1.0.416217 (S3 Tables mode): Format-version 3 is not reachable through Redshift on S3 Tables: a CREATE TABLE requesting 'format-version'='3' is accepted without error and the stored table is format-version 2 (confirmed with SHOW TABLE), the same way PARTITIONED BY is accepted at CREATE and silently discarded. Redshift itself supports v3 -- see the S3 buckets mode.",
-      "caveats": [],
+      "notes": "Measured on Redshift Serverless 1.0.635771 (S3 Tables mode, through a Glue resource link): Bloom filters cannot be requested on a v3 table: the write.parquet.bloom-filter-enabled.column.id property is rejected on ALTER TABLE.",
+      "caveats": [
+        "Measured on a table upgraded with ALTER TABLE ... SET TABLE PROPERTIES ('format-version'='3'); CREATE with format-version 3 still stores format-version 2",
+        "Rejected with: \"write.parquet.bloom-filter-enabled.column.id\" cannot be used in the PROPERTIES clause of \"iceberg\" table"
+      ],
       "links": [
+        {
+          "label": "Redshift Iceberg writes",
+          "url": "https://docs.aws.amazon.com/redshift/latest/dg/iceberg-writes.html"
+        },
         {
           "label": "Iceberg v3 features in Amazon Redshift",
           "url": "https://docs.aws.amazon.com/redshift/latest/dg/iceberg-v3-features.html"
@@ -430,10 +524,16 @@
       ]
     },
     "aws-redshift-s3:aws-glue-catalog:v3": {
-      "level": "none",
-      "notes": "Measured on Redshift Serverless 1.0.416217 (S3 Tables mode): Format-version 3 is not reachable through Redshift on S3 Tables: a CREATE TABLE requesting 'format-version'='3' is accepted without error and the stored table is format-version 2 (confirmed with SHOW TABLE), the same way PARTITIONED BY is accepted at CREATE and silently discarded. Redshift itself supports v3 -- see the S3 buckets mode.",
-      "caveats": [],
+      "level": "full",
+      "notes": "Measured on Redshift Serverless 1.0.635771 (S3 Tables mode, through a Glue resource link): The Glue Data Catalog is how Redshift reaches S3 Tables at all: a v3 table is created, upgraded, written, read and dropped through a Glue resource link named by an external schema.",
+      "caveats": [
+        "Measured on a table upgraded with ALTER TABLE ... SET TABLE PROPERTIES ('format-version'='3'); CREATE with format-version 3 still stores format-version 2"
+      ],
       "links": [
+        {
+          "label": "Querying S3 Tables from Redshift",
+          "url": "https://docs.aws.amazon.com/redshift/latest/dg/querying-s3Tables.html"
+        },
         {
           "label": "Iceberg v3 features in Amazon Redshift",
           "url": "https://docs.aws.amazon.com/redshift/latest/dg/iceberg-v3-features.html"
@@ -456,9 +556,13 @@
     },
     "aws-redshift-s3:rest-catalog:v3": {
       "level": "none",
-      "notes": "Measured on Redshift Serverless 1.0.416217 (S3 Tables mode): Format-version 3 is not reachable through Redshift on S3 Tables: a CREATE TABLE requesting 'format-version'='3' is accepted without error and the stored table is format-version 2 (confirmed with SHOW TABLE), the same way PARTITIONED BY is accepted at CREATE and silently discarded. Redshift itself supports v3 -- see the S3 buckets mode.",
+      "notes": "Measured on Redshift Serverless 1.0.635771 (S3 Tables mode, through a Glue resource link): Redshift has no Iceberg REST catalog client: CREATE EXTERNAL SCHEMA ... FROM ICEBERG REST CATALOG produces the same error as a deliberately meaningless catalog clause. It reaches S3 Tables through the Glue Data Catalog instead.",
       "caveats": [],
       "links": [
+        {
+          "label": "Querying S3 Tables from Redshift",
+          "url": "https://docs.aws.amazon.com/redshift/latest/dg/querying-s3Tables.html"
+        },
         {
           "label": "Iceberg v3 features in Amazon Redshift",
           "url": "https://docs.aws.amazon.com/redshift/latest/dg/iceberg-v3-features.html"
@@ -490,13 +594,26 @@
       ]
     },
     "aws-redshift-s3:unity-catalog:v3": {
-      "level": "none",
-      "notes": "Measured on Redshift Serverless 1.0.416217 (S3 Tables mode): Format-version 3 is not reachable through Redshift on S3 Tables: a CREATE TABLE requesting 'format-version'='3' is accepted without error and the stored table is format-version 2 (confirmed with SHOW TABLE), the same way PARTITIONED BY is accepted at CREATE and silently discarded. Redshift itself supports v3 -- see the S3 buckets mode.",
-      "caveats": [],
+      "level": "partial",
+      "notes": "Reachable read-only through AWS Glue catalog federation, not natively. Databricks Unity Catalog is federated into the Glue Data Catalog as a federated Iceberg catalog, and Redshift queries the resulting tables through a Glue database resource link (external schema or the automounted awsdatacatalog), with Lake Formation vending scoped credentials. Redshift still has no Iceberg REST client of its own -- the Data Catalog speaks Iceberg REST to the remote catalog on its behalf -- so this is a query path over federation rather than native catalog support. Redshift reaches format-version 3 tables in S3 Tables mode through an in-place upgrade (measured on Redshift Serverless 1.0.635771), so the federation path is not blocked by the table format here.",
+      "caveats": [
+        "Reached indirectly: the remote catalog is federated into the Glue Data Catalog, and Redshift queries it through a Glue database resource link, not by speaking Iceberg REST itself",
+        "Read path only. Access is granted as Lake Formation SELECT/DESCRIBE on the federated tables; creating or writing tables in the remote catalog from Redshift is not part of this",
+        "Requires Lake Formation to register the federation and vend scoped credentials; external schemas additionally require catalog, compute and S3 bucket in the same Region (automount handles cross-Region)",
+        "Not verified by this suite: no federated remote catalog is configured in the test account"
+      ],
       "links": [
         {
-          "label": "Iceberg v3 features in Amazon Redshift",
-          "url": "https://docs.aws.amazon.com/redshift/latest/dg/iceberg-v3-features.html"
+          "label": "Querying AWS Glue IRC federated catalogs with Amazon Redshift",
+          "url": "https://docs.aws.amazon.com/redshift/latest/dg/glue-irc-federated-catalogs.html"
+        },
+        {
+          "label": "Federate to Databricks Unity Catalog",
+          "url": "https://docs.aws.amazon.com/lake-formation/latest/dg/catalog-federation-databricks.html"
+        },
+        {
+          "label": "Catalog federation to remote Iceberg catalogs",
+          "url": "https://docs.aws.amazon.com/lake-formation/latest/dg/catalog-federation.html"
         }
       ]
     },
@@ -507,8 +624,10 @@
     },
     "aws-redshift-s3:variant-type:v3": {
       "level": "none",
-      "notes": "Measured on Redshift Serverless 1.0.416217 (S3 Tables mode): Format-version 3 is not reachable through Redshift on S3 Tables: a CREATE TABLE requesting 'format-version'='3' is accepted without error and the stored table is format-version 2 (confirmed with SHOW TABLE), the same way PARTITIONED BY is accepted at CREATE and silently discarded. Redshift itself supports v3 -- see the S3 buckets mode.",
-      "caveats": [],
+      "notes": "Measured on Redshift Serverless 1.0.635771 (S3 Tables mode, through a Glue resource link): Absent in both directions. Redshift refuses a VARIANT column on a v3 table: ALTER TABLE ADD COLUMN v VARIANT fails with '\"super\" is not supported for column \"v\" in Iceberg table.' It cannot read one either: reading a v3 table with a VARIANT column that Spark created on S3 Tables fails while parsing table metadata with 'Invalid column type. Got: variant'.",
+      "caveats": [
+        "Measured on a table upgraded with ALTER TABLE ... SET TABLE PROPERTIES ('format-version'='3'); CREATE with format-version 3 still stores format-version 2"
+      ],
       "links": [
         {
           "label": "Iceberg v3 features in Amazon Redshift",
@@ -523,7 +642,7 @@
     },
     "aws-redshift-s3:shredded-variant:v3": {
       "level": "none",
-      "notes": "Measured on Redshift Serverless 1.0.416217 (S3 Tables mode): Format-version 3 is not reachable through Redshift on S3 Tables: a CREATE TABLE requesting 'format-version'='3' is accepted without error and the stored table is format-version 2 (confirmed with SHOW TABLE), the same way PARTITIONED BY is accepted at CREATE and silently discarded. Redshift itself supports v3 -- see the S3 buckets mode.",
+      "notes": "Measured on Redshift Serverless 1.0.635771 (S3 Tables mode, through a Glue resource link): Redshift cannot read a variant column at all -- measured against a v3 table with a VARIANT column that Spark created on S3 Tables -- so a shredded variant cannot be read either; and since a VARIANT column cannot be declared on a v3 table (see the variant cell), it cannot write one.",
       "caveats": [],
       "links": [
         {
@@ -539,8 +658,11 @@
     },
     "aws-redshift-s3:geometry-type:v3": {
       "level": "none",
-      "notes": "Measured on Redshift Serverless 1.0.416217 (S3 Tables mode): Format-version 3 is not reachable through Redshift on S3 Tables: a CREATE TABLE requesting 'format-version'='3' is accepted without error and the stored table is format-version 2 (confirmed with SHOW TABLE), the same way PARTITIONED BY is accepted at CREATE and silently discarded. Redshift itself supports v3 -- see the S3 buckets mode.",
-      "caveats": [],
+      "notes": "Measured on Redshift Serverless 1.0.635771 (S3 Tables mode, through a Glue resource link): Redshift refuses a GEOMETRY column on a v3 table: ALTER TABLE ADD COLUMN g GEOMETRY fails with '\"geometry\" is not supported for column \"g\" in Iceberg table.' The read half is unmeasured rather than absent: the repo's fixture builder declares the column as a bare GEOMETRY, which Spark on EMR Serverless (emr-spark-8.1.0, Spark 4.1.1) rejects with UNSUPPORTED_DATATYPE, so no fixture carrying one was built for Redshift to read.",
+      "caveats": [
+        "Measured on a table upgraded with ALTER TABLE ... SET TABLE PROPERTIES ('format-version'='3'); CREATE with format-version 3 still stores format-version 2",
+        "Read support untested: emr-spark-8.1.0 accepts GEOMETRY(4326) on a v3 table (see the EMR geometry-type:v3 cell), but the fixture builder does not use that spelling"
+      ],
       "links": [
         {
           "label": "Iceberg v3 features in Amazon Redshift",
@@ -555,8 +677,11 @@
     },
     "aws-redshift-s3:nanosecond-timestamps:v3": {
       "level": "none",
-      "notes": "Measured on Redshift Serverless 1.0.416217 (S3 Tables mode): Format-version 3 is not reachable through Redshift on S3 Tables: a CREATE TABLE requesting 'format-version'='3' is accepted without error and the stored table is format-version 2 (confirmed with SHOW TABLE), the same way PARTITIONED BY is accepted at CREATE and silently discarded. Redshift itself supports v3 -- see the S3 buckets mode.",
-      "caveats": [],
+      "notes": "Measured on Redshift Serverless 1.0.635771 (S3 Tables mode, through a Glue resource link): Redshift refuses a TIMESTAMP_NS column on a v3 table: ALTER TABLE ADD COLUMN ts TIMESTAMP_NS fails with '\"timestamp_ns\" is not supported for column \"ts\" in Iceberg table.' The read half is unmeasured rather than absent: the repo's fixture builder declares the column with the Iceberg spec name TIMESTAMP_NS, which Spark on EMR Serverless (emr-spark-8.1.0, Spark 4.1.1) rejects with UNSUPPORTED_DATATYPE, so no fixture carrying one was built for Redshift to read.",
+      "caveats": [
+        "Measured on a table upgraded with ALTER TABLE ... SET TABLE PROPERTIES ('format-version'='3'); CREATE with format-version 3 still stores format-version 2",
+        "Read support untested: emr-spark-8.1.0 accepts TIMESTAMP_NTZ(9) for Iceberg timestamp_ns on a v3 table (see the EMR nanosecond-timestamps:v3 cell), but the fixture builder does not use that spelling"
+      ],
       "links": [
         {
           "label": "Iceberg v3 features in Amazon Redshift",
@@ -570,9 +695,13 @@
       "caveats": []
     },
     "aws-redshift-s3:lineage:v3": {
-      "level": "none",
-      "notes": "Measured on Redshift Serverless 1.0.416217 (S3 Tables mode): Format-version 3 is not reachable through Redshift on S3 Tables: a CREATE TABLE requesting 'format-version'='3' is accepted without error and the stored table is format-version 2 (confirmed with SHOW TABLE), the same way PARTITIONED BY is accepted at CREATE and silently discarded. Redshift itself supports v3 -- see the S3 buckets mode.",
-      "caveats": [],
+      "level": "full",
+      "notes": "Measured on Redshift Serverless 1.0.635771 (S3 Tables mode, through a Glue resource link): _row_id and _last_updated_sequence_number are populated on a v3 table and are excluded from SELECT *, so existing consumers see no new columns.",
+      "caveats": [
+        "Measured on a table upgraded with ALTER TABLE ... SET TABLE PROPERTIES ('format-version'='3'); CREATE with format-version 3 still stores format-version 2",
+        "Must be named explicitly; they do not appear in SELECT *",
+        "After a v2 to v3 upgrade, pre-upgrade rows return NULL until the first write; the suite upgrades the table before writing any row, so this was not measured here"
+      ],
       "links": [
         {
           "label": "Iceberg v3 features in Amazon Redshift",
@@ -605,13 +734,26 @@
       ]
     },
     "aws-redshift-s3:snowflake-horizon-catalog:v3": {
-      "level": "none",
-      "notes": "Measured on Redshift Serverless 1.0.416217 (S3 Tables mode): Format-version 3 is not reachable through Redshift on S3 Tables: a CREATE TABLE requesting 'format-version'='3' is accepted without error and the stored table is format-version 2 (confirmed with SHOW TABLE), the same way PARTITIONED BY is accepted at CREATE and silently discarded. Redshift itself supports v3 -- see the S3 buckets mode.",
-      "caveats": [],
+      "level": "partial",
+      "notes": "Reachable read-only through AWS Glue catalog federation, not natively. Snowflake Horizon Catalog is federated into the Glue Data Catalog as a federated Iceberg catalog, and Redshift queries the resulting tables through a Glue database resource link (external schema or the automounted awsdatacatalog), with Lake Formation vending scoped credentials. Redshift still has no Iceberg REST client of its own -- the Data Catalog speaks Iceberg REST to the remote catalog on its behalf -- so this is a query path over federation rather than native catalog support. Redshift reaches format-version 3 tables in S3 Tables mode through an in-place upgrade (measured on Redshift Serverless 1.0.635771), so the federation path is not blocked by the table format here.",
+      "caveats": [
+        "Reached indirectly: the remote catalog is federated into the Glue Data Catalog, and Redshift queries it through a Glue database resource link, not by speaking Iceberg REST itself",
+        "Read path only. Access is granted as Lake Formation SELECT/DESCRIBE on the federated tables; creating or writing tables in the remote catalog from Redshift is not part of this",
+        "Requires Lake Formation to register the federation and vend scoped credentials; external schemas additionally require catalog, compute and S3 bucket in the same Region (automount handles cross-Region)",
+        "Not verified by this suite: no federated remote catalog is configured in the test account"
+      ],
       "links": [
         {
-          "label": "Iceberg v3 features in Amazon Redshift",
-          "url": "https://docs.aws.amazon.com/redshift/latest/dg/iceberg-v3-features.html"
+          "label": "Querying AWS Glue IRC federated catalogs with Amazon Redshift",
+          "url": "https://docs.aws.amazon.com/redshift/latest/dg/glue-irc-federated-catalogs.html"
+        },
+        {
+          "label": "Federate to Snowflake Iceberg Catalog (Horizon and Polaris)",
+          "url": "https://docs.aws.amazon.com/lake-formation/latest/dg/catalog-federation-snowflake.html"
+        },
+        {
+          "label": "Catalog federation to remote Iceberg catalogs",
+          "url": "https://docs.aws.amazon.com/lake-formation/latest/dg/catalog-federation.html"
         }
       ]
     },
@@ -621,14 +763,15 @@
       "caveats": []
     },
     "aws-redshift-s3:deletion-vectors:v3": {
-      "level": "partial",
-      "notes": "Measured on Redshift Serverless 1.0.416217 (S3 Tables mode): Format-version 3 is not reachable through Redshift on S3 Tables: a CREATE TABLE requesting 'format-version'='3' is accepted without error and the stored table is format-version 2 (confirmed with SHOW TABLE), the same way PARTITIONED BY is accepted at CREATE and silently discarded. Redshift itself supports v3 -- see the S3 buckets mode. Whether Redshift can read a v3 table another engine created on S3 Tables is unmeasured in this mode.",
+      "level": "full",
+      "notes": "Measured on Redshift Serverless 1.0.635771 (S3 Tables mode, through a Glue resource link): A DELETE on a v3 table leaves the data files in place and the snapshot summary records one position delete and no equality deletes; on a separate table built the same way, the delete manifest holds one position-delete entry in Puffin format that names the data file it applies to, with a content offset and size, which is how Iceberg v3 stores a deletion vector.",
       "caveats": [
-        "Read-only support for externally created v3 tables is unverified here"
+        "Measured on a table upgraded with ALTER TABLE ... SET TABLE PROPERTIES ('format-version'='3'); CREATE with format-version 3 still stores format-version 2",
+        "S3 Tables storage cannot be listed, so the suite alone reports the format as unconfirmed in this mode; the manifest entry was read, through the metadata location S3 Tables returns, from a separate table built the same way (CREATE at v2, ALTER to v3, INSERT, DELETE)"
       ],
       "links": [
         {
-          "label": "Querying Iceberg tables in Redshift",
+          "label": "Using Apache Iceberg tables with Amazon Redshift",
           "url": "https://docs.aws.amazon.com/redshift/latest/dg/querying-iceberg.html"
         },
         {
@@ -644,8 +787,10 @@
     },
     "aws-redshift-s3:unknown-type:v3": {
       "level": "none",
-      "notes": "Measured on Redshift Serverless 1.0.416217 (S3 Tables mode): Format-version 3 is not reachable through Redshift on S3 Tables: a CREATE TABLE requesting 'format-version'='3' is accepted without error and the stored table is format-version 2 (confirmed with SHOW TABLE), the same way PARTITIONED BY is accepted at CREATE and silently discarded. Redshift itself supports v3 -- see the S3 buckets mode.",
-      "caveats": [],
+      "notes": "Measured on Redshift Serverless 1.0.635771 (S3 Tables mode, through a Glue resource link): Redshift refuses an UNKNOWN column on a v3 table: ALTER TABLE ADD COLUMN u UNKNOWN fails with '\"unknown\" is not supported for column \"u\" in Iceberg table.'",
+      "caveats": [
+        "Measured on a table upgraded with ALTER TABLE ... SET TABLE PROPERTIES ('format-version'='3'); CREATE with format-version 3 still stores format-version 2"
+      ],
       "links": [
         {
           "label": "Iceberg v3 features in Amazon Redshift",
