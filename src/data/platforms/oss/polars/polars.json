@@ -619,7 +619,7 @@
       "notes": "Measured (Polars 2.2.0, PyIceberg 0.12.0): Polars read and wrote through two PyIceberg catalog types: the Iceberg REST catalog and a SQL (SQLite) catalog. The catalog= argument accepts any PyIceberg catalog or a polars IcebergCatalogConfig, so Polars has no catalog client of its own.",
       "caveats": [
         "Catalog support is whatever PyIceberg provides",
-        "Only the REST catalog (Apache Polaris) and a SQL catalog (SQLite) were exercised. Hive, DynamoDB and the other PyIceberg catalog types were not tested. Glue, Unity Catalog and Google Lakehouse are measured in their own cells"
+        "Only the REST catalog (Apache Polaris) and a SQL catalog (SQLite) were exercised. Hive, DynamoDB and the other PyIceberg catalog types were not tested. Glue, Unity Catalog, Google Lakehouse and Snowflake Horizon are measured in their own cells"
       ],
       "links": [
         {
@@ -809,10 +809,12 @@
       ]
     },
     "polars:snowflake-horizon-catalog:v2": {
-      "level": "partial",
-      "notes": "Snowflake Horizon implements the Iceberg REST Catalog API, which PyIceberg's REST catalog supports, so Polars can attach through catalog=. Rated partial because this pairing has not been measured.",
+      "level": "full",
+      "notes": "Measured (Polars 2.2.0, PyIceberg 0.12.0) with tests/polars_cloud_catalog_tests.py against Snowflake Horizon Catalog's Iceberg REST API (vended credentials), on a format-version 2 Snowflake-managed table on Snowflake storage: SQL CREATE TABLE and INSERT, write_iceberg and sink_iceberg appends, scan_iceberg by name with catalog=, SQL UPDATE / DELETE / MERGE and time travel to the first snapshot, all through Polars.",
       "caveats": [
-        "Inferred from the Polars and PyIceberg docs. The suite has no test for Snowflake Horizon and it was never run against one"
+        "The catalog connection is a PyIceberg RestCatalog with vended credentials, authenticated with a programmatic access token. Tables on an external volume were not tested",
+        "Needs a Snowflake account and token, so the test runs by hand, not in CI. Run with POLARS_SNOWFLAKE_ACCOUNT, SNOWFLAKE_PAT, POLARS_SNOWFLAKE_ROLE and POLARS_SNOWFLAKE_DATABASE",
+        "Before a server-side change that Snowflake enabled on the test account in December 2026, some commits failed with an HTTP 500 that did not say if the commit landed. In that period the round trip passed in 4 of 9 runs. After the change it passed in 6 of 6 runs"
       ],
       "links": [
         {
